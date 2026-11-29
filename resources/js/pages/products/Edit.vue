@@ -58,6 +58,16 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
+                <Label for="barcode">Código de barras (opcional)</Label>
+                <Input
+                    id="barcode"
+                    name="barcode"
+                    :default-value="props.product.barcode ?? ''"
+                />
+                <InputError :message="errors.barcode" />
+            </div>
+
+            <div class="grid gap-2">
                 <Label for="unit">Unidad</Label>
                 <Input
                     id="unit"
@@ -79,6 +89,19 @@ defineOptions({
                     :default-value="Number(props.product.cost)"
                 />
                 <InputError :message="errors.cost" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="price">Precio de venta</Label>
+                <Input
+                    id="price"
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    name="price"
+                    :default-value="Number(props.product.price)"
+                />
+                <InputError :message="errors.price" />
             </div>
 
             <div class="grid gap-2">

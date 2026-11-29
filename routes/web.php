@@ -4,9 +4,12 @@ use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SaleController;
 use App\Http\Controllers\SupplierController;
 use App\Http\Controllers\UserController;
+use App\Http\Controllers\WarehouseController;
 use Illuminate\Support\Facades\Route;
 
 Route::inertia('/', 'Welcome')->name('home');
@@ -116,9 +119,81 @@ Route::middleware(['auth', 'verified'])->group(function () {
         ->name('purchases.ticket')
         ->middleware('can:purchases.view');
 
+    Route::get('sales', [SaleController::class, 'index'])
+        ->name('sales.index')
+        ->middleware('can:sales.view');
+
+    Route::get('sales/create', [SaleController::class, 'create'])
+        ->name('sales.create')
+        ->middleware('can:sales.create');
+
+    Route::post('sales', [SaleController::class, 'store'])
+        ->name('sales.store')
+        ->middleware('can:sales.create');
+
+    Route::get('sales/products/search', [ProductController::class, 'searchForSale'])
+        ->name('sales.products.search')
+        ->middleware('can:sales.create');
+
+    Route::get('sales/{sale}/ticket', [SaleController::class, 'ticket'])
+        ->name('sales.ticket')
+        ->middleware('can:sales.view');
+
+    Route::post('sales/{sale}/cancel', [SaleController::class, 'cancel'])
+        ->name('sales.cancel')
+        ->middleware('can:sales.cancel');
+
+    Route::get('sales/{sale}/returns/create', [SaleController::class, 'createReturn'])
+        ->name('sales.returns.create')
+        ->middleware('can:sales.return');
+
+    Route::post('sales/{sale}/returns', [SaleController::class, 'storeReturn'])
+        ->name('sales.returns.store')
+        ->middleware('can:sales.return');
+
+    Route::get('reports', [ReportController::class, 'index'])
+        ->name('reports.index')
+        ->middleware('can:reports.view');
+
+    Route::get('reports/print', [ReportController::class, 'print'])
+        ->name('reports.print')
+        ->middleware('can:reports.view');
+
     Route::get('inventory', [InventoryController::class, 'index'])
         ->name('inventory.index')
         ->middleware('can:inventory.view');
+
+    Route::get('inventory/transfers/create', [InventoryController::class, 'createTransfer'])
+        ->name('inventory.transfers.create')
+        ->middleware('can:inventory.create');
+
+    Route::post('inventory/transfers', [InventoryController::class, 'storeTransfer'])
+        ->name('inventory.transfers.store')
+        ->middleware('can:inventory.create');
+
+    Route::get('warehouses', [WarehouseController::class, 'index'])
+        ->name('warehouses.index')
+        ->middleware('can:inventory.view');
+
+    Route::get('warehouses/create', [WarehouseController::class, 'create'])
+        ->name('warehouses.create')
+        ->middleware('can:inventory.create');
+
+    Route::post('warehouses', [WarehouseController::class, 'store'])
+        ->name('warehouses.store')
+        ->middleware('can:inventory.create');
+
+    Route::get('warehouses/{warehouse}/edit', [WarehouseController::class, 'edit'])
+        ->name('warehouses.edit')
+        ->middleware('can:inventory.update');
+
+    Route::patch('warehouses/{warehouse}', [WarehouseController::class, 'update'])
+        ->name('warehouses.update')
+        ->middleware('can:inventory.update');
+
+    Route::delete('warehouses/{warehouse}', [WarehouseController::class, 'destroy'])
+        ->name('warehouses.destroy')
+        ->middleware('can:inventory.update');
 
     Route::get('roles', [RoleController::class, 'index'])
         ->name('roles.index')

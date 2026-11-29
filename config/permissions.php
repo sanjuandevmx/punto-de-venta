@@ -70,6 +70,8 @@ return [
             'abilities' => [
                 'view' => 'Ver ventas',
                 'create' => 'Registrar ventas',
+                'cancel' => 'Cancelar ventas',
+                'return' => 'Registrar devoluciones',
             ],
         ],
         'reports' => [

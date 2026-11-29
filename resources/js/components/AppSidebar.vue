@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { Link } from '@inertiajs/vue3';
 import {
+    BarChart3,
     BookOpen,
+    Building2,
+    CreditCard,
     FolderGit2,
     LayoutGrid,
     Package,
@@ -32,9 +35,12 @@ import { dashboard } from '@/routes';
 import { index as inventoryIndex } from '@/routes/inventory';
 import { index as productsIndex } from '@/routes/products';
 import { index as purchasesIndex } from '@/routes/purchases';
+import { index as reportsIndex } from '@/routes/reports';
 import { index as rolesIndex } from '@/routes/roles';
+import { index as salesIndex, create as salesCreate } from '@/routes/sales';
 import { index as suppliersIndex } from '@/routes/suppliers';
 import { index as usersIndex } from '@/routes/users';
+import { index as warehousesIndex } from '@/routes/warehouses';
 import type { NavItem } from '@/types';
 
 const { can } = usePermissions();
@@ -71,11 +77,42 @@ const mainNavItems = computed<NavItem[]>(() => {
         });
     }
 
-    if (can('inventory.view')) {
+    if (can('sales.view')) {
         items.push({
-            title: 'Inventario',
-            href: inventoryIndex(),
-            icon: Warehouse,
+            title: 'Ventas',
+            href: salesIndex(),
+            icon: CreditCard,
+        });
+    }
+
+    if (can('sales.create')) {
+        items.push({
+            title: 'Punto de venta',
+            href: salesCreate(),
+            icon: ShoppingCart,
+        });
+    }
+
+    if (can('inventory.view')) {
+        items.push(
+            {
+                title: 'Inventario',
+                href: inventoryIndex(),
+                icon: Warehouse,
+            },
+            {
+                title: 'Almacenes',
+                href: warehousesIndex(),
+                icon: Building2,
+            },
+        );
+    }
+
+    if (can('reports.view')) {
+        items.push({
+            title: 'Reportes',
+            href: reportsIndex(),
+            icon: BarChart3,
         });
     }
 

@@ -68,7 +68,7 @@
                 <div><span>RFC</span><span>{{ $purchase->supplier->rfc }}</span></div>
             @endif
             <div><span>Registró</span><span>{{ $purchase->user?->name ?? 'Sistema' }}</span></div>
-            <div><span>Almacén</span><span>{{ strtoupper((string) config('pos.warehouse')) }}</span></div>
+            <div><span>Almacén</span><span>{{ strtoupper(App\Models\Warehouse::main()->code) }}</span></div>
         </div>
 
         <table>

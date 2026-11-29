@@ -10,13 +10,14 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $product_id
- * @property string $warehouse
+ * @property int|null $warehouse_id
  * @property int $quantity
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Product $product
+ * @property Warehouse|null $warehouse
  */
-#[Fillable(['product_id', 'warehouse', 'quantity'])]
+#[Fillable(['product_id', 'warehouse_id', 'quantity'])]
 class InventoryStock extends Model
 {
     /**
@@ -25,6 +26,14 @@ class InventoryStock extends Model
     public function product(): BelongsTo
     {
         return $this->belongsTo(Product::class);
+    }
+
+    /**
+     * @return BelongsTo<Warehouse, $this>
+     */
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class);
     }
 
     /**

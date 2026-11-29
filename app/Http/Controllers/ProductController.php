@@ -26,8 +26,10 @@ class ProductController extends Controller
                     'id' => $product->id,
                     'name' => $product->name,
                     'sku' => $product->sku,
+                    'barcode' => $product->barcode,
                     'unit' => $product->unit,
                     'cost' => $product->cost,
+                    'price' => $product->price,
                     'active' => $product->active,
                     'stock' => isset($product->stock) ? $product->stock->quantity : 0,
                 ])
@@ -42,6 +44,21 @@ class ProductController extends Controller
     {
         $this->authorize('purchases.create');
 
+        return $this->searchResponse($request);
+    }
+
+    /**
+     * Search products for the point-of-sale cart.
+     */
+    public function searchForSale(Request $request): JsonResponse
+    {
+        $this->authorize('sales.create');
+
+        return $this->searchResponse($request);
+    }
+
+    private function searchResponse(Request $request): JsonResponse
+    {
         $term = trim((string) $request->query('q', ''));
         $fields = $this->searchFields();
 
@@ -138,6 +155,7 @@ class ProductController extends Controller
         $product = Product::create([
             ...$request->validated(),
             'cost' => $request->input('cost') ?? 0,
+            'price' => $request->input('price') ?? $request->input('cost') ?? 0,
             'active' => $request->boolean('active', true),
         ]);
 
@@ -175,9 +193,11 @@ class ProductController extends Controller
             'id' => $product->id,
             'name' => $product->name,
             'sku' => $product->sku,
+            'barcode' => $product->barcode,
             'description' => $product->description,
             'unit' => $product->unit,
             'cost' => $product->cost,
+            'price' => $product->price,
             'stock' => isset($product->stock) ? $product->stock->quantity : 0,
             'search_fields' => $searchFields,
         ];

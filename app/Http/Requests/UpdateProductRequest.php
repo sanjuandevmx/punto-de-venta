@@ -27,9 +27,16 @@ class UpdateProductRequest extends FormRequest
                 'max:50',
                 Rule::unique('products', 'sku')->ignore($product),
             ],
+            'barcode' => [
+                'nullable',
+                'string',
+                'max:100',
+                Rule::unique('products', 'barcode')->ignore($product),
+            ],
             'description' => ['nullable', 'string', 'max:1000'],
             'unit' => ['required', 'string', 'max:20'],
             'cost' => ['nullable', 'numeric', 'min:0'],
+            'price' => ['nullable', 'numeric', 'min:0'],
             'active' => ['sometimes', 'boolean'],
         ];
     }

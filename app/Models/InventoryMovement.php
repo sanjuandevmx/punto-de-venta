@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $product_id
- * @property string $warehouse
+ * @property int|null $warehouse_id
  * @property string $type
  * @property int $quantity
  * @property int $previous_quantity
@@ -22,10 +22,11 @@ use Illuminate\Support\Carbon;
  * @property Carbon|null $created_at
  * @property Product $product
  * @property User|null $user
+ * @property Warehouse|null $warehouse
  */
 #[Fillable([
     'product_id',
-    'warehouse',
+    'warehouse_id',
     'type',
     'quantity',
     'previous_quantity',
@@ -36,6 +37,10 @@ use Illuminate\Support\Carbon;
 ])]
 class InventoryMovement extends Model
 {
+    public const ENTRADA = 'entrada';
+
+    public const SALIDA = 'salida';
+
     public const CREATED_AT = 'created_at';
 
     public const UPDATED_AT = null;
@@ -54,6 +59,14 @@ class InventoryMovement extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<Warehouse, $this>
+     */
+    public function warehouse(): BelongsTo
+    {
+        return $this->belongsTo(Warehouse::class);
     }
 
     /**

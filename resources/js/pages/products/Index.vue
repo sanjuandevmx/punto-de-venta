@@ -54,7 +54,9 @@ const deactivate = (product: Product): void => {
                     <tr>
                         <th class="px-4 py-3 font-medium">Producto</th>
                         <th class="px-4 py-3 font-medium">SKU</th>
+                        <th class="px-4 py-3 font-medium">Código de barras</th>
                         <th class="px-4 py-3 font-medium">Costo</th>
+                        <th class="px-4 py-3 font-medium">Precio</th>
                         <th class="px-4 py-3 font-medium">Stock matriz</th>
                         <th class="px-4 py-3 font-medium">Estado</th>
                         <th class="px-4 py-3 text-right font-medium">
@@ -75,8 +77,12 @@ const deactivate = (product: Product): void => {
                             </div>
                         </td>
                         <td class="px-4 py-3">{{ product.sku ?? '—' }}</td>
+                        <td class="px-4 py-3">{{ product.barcode ?? '—' }}</td>
                         <td class="px-4 py-3">
                             {{ Number(product.cost).toFixed(2) }}
+                        </td>
+                        <td class="px-4 py-3">
+                            {{ Number(product.price).toFixed(2) }}
                         </td>
                         <td class="px-4 py-3 font-medium">
                             {{ product.stock ?? 0 }}
@@ -125,7 +131,7 @@ const deactivate = (product: Product): void => {
                     </tr>
                     <tr v-if="products.length === 0">
                         <td
-                            colspan="6"
+                            colspan="8"
                             class="px-4 py-8 text-center text-muted-foreground"
                         >
                             No hay productos registrados.

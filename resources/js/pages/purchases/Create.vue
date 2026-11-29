@@ -97,8 +97,10 @@ const form = useForm({
 const productForm = useForm({
     name: '',
     sku: '',
+    barcode: '',
     unit: 'pza',
     cost: 0,
+    price: '',
     description: '',
     active: true,
 });
@@ -728,7 +730,15 @@ onBeforeUnmount(() => {
                     <InputError :message="productForm.errors.sku" />
                 </div>
 
-                <div class="grid gap-4 sm:grid-cols-2">
+                <div class="grid gap-2">
+                    <Label for="quick-barcode"
+                        >Código de barras (opcional)</Label
+                    >
+                    <Input id="quick-barcode" v-model="productForm.barcode" />
+                    <InputError :message="productForm.errors.barcode" />
+                </div>
+
+                <div class="grid gap-4 sm:grid-cols-3">
                     <div class="grid gap-2">
                         <Label for="quick-unit">Unidad</Label>
                         <Input
@@ -749,6 +759,18 @@ onBeforeUnmount(() => {
                             min="0"
                         />
                         <InputError :message="productForm.errors.cost" />
+                    </div>
+
+                    <div class="grid gap-2">
+                        <Label for="quick-price">Precio de venta</Label>
+                        <Input
+                            id="quick-price"
+                            v-model="productForm.price"
+                            type="number"
+                            step="0.01"
+                            min="0"
+                        />
+                        <InputError :message="productForm.errors.price" />
                     </div>
                 </div>
 

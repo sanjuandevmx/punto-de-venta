@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\Purchase;
 use App\Models\Supplier;
 use App\Models\User;
+use App\Models\Warehouse;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Inertia\Testing\AssertableInertia as Assert;
 use Tests\TestCase;
@@ -155,7 +156,7 @@ class PurchasesModuleTest extends TestCase
 
         InventoryStock::create([
             'product_id' => $product->id,
-            'warehouse' => config('pos.warehouse'),
+            'warehouse_id' => Warehouse::main()->id,
             'quantity' => 5,
         ]);
 
@@ -169,12 +170,12 @@ class PurchasesModuleTest extends TestCase
         $this->assertSame(8, $product->fresh()->stock->quantity);
         $this->assertDatabaseHas('inventory_stocks', [
             'product_id' => $product->id,
-            'warehouse' => config('pos.warehouse'),
+            'warehouse_id' => Warehouse::main()->id,
             'quantity' => 8,
         ]);
         $this->assertDatabaseHas('inventory_movements', [
             'product_id' => $product->id,
-            'warehouse' => config('pos.warehouse'),
+            'warehouse_id' => Warehouse::main()->id,
             'type' => 'entrada',
             'quantity' => 3,
             'previous_quantity' => 5,
@@ -202,7 +203,7 @@ class PurchasesModuleTest extends TestCase
 
         $this->assertDatabaseHas('inventory_stocks', [
             'product_id' => $product->id,
-            'warehouse' => config('pos.warehouse'),
+            'warehouse_id' => Warehouse::main()->id,
             'quantity' => 3,
         ]);
     }

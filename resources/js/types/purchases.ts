@@ -14,9 +14,11 @@ export type Product = {
     id: number;
     name: string;
     sku: string | null;
+    barcode: string | null;
     description: string | null;
     unit: string;
     cost: string;
+    price: string;
     active: boolean;
     stock?: number;
 };
@@ -37,23 +39,42 @@ export type PurchaseProductOption = {
     id: number;
     name: string;
     sku: string | null;
+    barcode: string | null;
     description: string | null;
     unit: string;
     cost: string;
+    price: string;
     stock: number;
     search_fields: Record<string, string | null>;
 };
 
+export type Warehouse = {
+    id: number;
+    name: string;
+    code: string;
+    type: string;
+    active: boolean;
+    address?: string | null;
+    is_main?: boolean;
+    products_count?: number;
+};
+
 export type StockItem = {
     id: number;
+    product_id: number;
     product: string;
+    sku: string | null;
+    warehouse_id: number | null;
+    warehouse: string;
     unit: string;
     quantity: number;
+    negative: boolean;
 };
 
 export type InventoryMovementEntry = {
     id: number;
     product: string;
+    warehouse: string;
     type: string;
     quantity: number;
     previous_quantity: number;
@@ -62,6 +83,26 @@ export type InventoryMovementEntry = {
     reference_id: number | null;
     user: string;
     created_at: string | null;
+};
+
+export type InventoryFilters = {
+    warehouse_id: string | null;
+    q: string;
+    type: string;
+    negative_only: boolean;
+};
+
+export type TransferProduct = {
+    id: number;
+    name: string;
+    sku: string | null;
+    unit: string;
+};
+
+export type TransferStock = {
+    product_id: number;
+    warehouse_id: number | null;
+    quantity: number;
 };
 
 export type PurchaseCartItem = {

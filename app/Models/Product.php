@@ -12,15 +12,17 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property string $name
  * @property string|null $sku
+ * @property string|null $barcode
  * @property string|null $description
  * @property string $unit
  * @property string $cost
+ * @property string $price
  * @property bool $active
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property InventoryStock|null $stock
  */
-#[Fillable(['name', 'sku', 'description', 'unit', 'cost', 'active'])]
+#[Fillable(['name', 'sku', 'barcode', 'description', 'unit', 'cost', 'price', 'active'])]
 class Product extends Model
 {
     /**
@@ -31,7 +33,7 @@ class Product extends Model
     public function stock(): HasOne
     {
         return $this->hasOne(InventoryStock::class)
-            ->where('warehouse', config('pos.warehouse'));
+            ->where('warehouse_id', Warehouse::main()->id);
     }
 
     /**
@@ -49,6 +51,7 @@ class Product extends Model
     {
         return [
             'cost' => 'decimal:2',
+            'price' => 'decimal:2',
             'active' => 'boolean',
         ];
     }

@@ -34,9 +34,22 @@ return [
     'product_search_fields' => [
         'name' => 'Nombre',
         'sku' => 'SKU',
+        'barcode' => 'Código de barras',
         'description' => 'Descripción',
         'unit' => 'Unidad',
     ],
 
     'product_search_limit' => 20,
+
+    /*
+    |--------------------------------------------------------------------------
+    | Payment methods
+    |--------------------------------------------------------------------------
+    */
+
+    'payment_methods' => [
+        'efectivo' => 'Efectivo',
+        'tarjeta' => 'Tarjeta',
+        'transferencia' => 'Transferencia',
+    ],
 ];
