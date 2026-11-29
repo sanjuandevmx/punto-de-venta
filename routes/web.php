@@ -1,0 +1,136 @@
+<?php
+
+use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\PurchaseController;
+use App\Http\Controllers\RoleController;
+use App\Http\Controllers\SupplierController;
+use App\Http\Controllers\UserController;
+use Illuminate\Support\Facades\Route;
+
+Route::inertia('/', 'Welcome')->name('home');
+
+Route::middleware(['auth', 'verified'])->group(function () {
+    Route::inertia('dashboard', 'Dashboard')
+        ->name('dashboard')
+        ->middleware('can:dashboard.view');
+
+    Route::get('users', [UserController::class, 'index'])
+        ->name('users.index')
+        ->middleware('can:users.view');
+
+    Route::get('users/create', [UserController::class, 'create'])
+        ->name('users.create')
+        ->middleware('can:users.create');
+
+    Route::post('users', [UserController::class, 'store'])
+        ->name('users.store')
+        ->middleware('can:users.create');
+
+    Route::get('users/{user}/edit', [UserController::class, 'edit'])
+        ->name('users.edit')
+        ->middleware('can:users.update');
+
+    Route::patch('users/{user}', [UserController::class, 'update'])
+        ->name('users.update')
+        ->middleware('can:users.update');
+
+    Route::delete('users/{user}', [UserController::class, 'destroy'])
+        ->name('users.destroy')
+        ->middleware('can:users.deactivate');
+
+    Route::patch('users/{user}/reactivate', [UserController::class, 'reactivate'])
+        ->name('users.reactivate')
+        ->middleware('can:users.reactivate');
+
+    Route::get('suppliers', [SupplierController::class, 'index'])
+        ->name('suppliers.index')
+        ->middleware('can:purchases.view');
+
+    Route::get('suppliers/create', [SupplierController::class, 'create'])
+        ->name('suppliers.create')
+        ->middleware('can:purchases.create');
+
+    Route::post('suppliers', [SupplierController::class, 'store'])
+        ->name('suppliers.store')
+        ->middleware('can:purchases.create');
+
+    Route::get('suppliers/{supplier}/edit', [SupplierController::class, 'edit'])
+        ->name('suppliers.edit')
+        ->middleware('can:purchases.update');
+
+    Route::patch('suppliers/{supplier}', [SupplierController::class, 'update'])
+        ->name('suppliers.update')
+        ->middleware('can:purchases.update');
+
+    Route::delete('suppliers/{supplier}', [SupplierController::class, 'destroy'])
+        ->name('suppliers.destroy')
+        ->middleware('can:purchases.update');
+
+    Route::get('products', [ProductController::class, 'index'])
+        ->name('products.index')
+        ->middleware('can:products.view');
+
+    Route::get('products/search', [ProductController::class, 'search'])
+        ->name('products.search')
+        ->middleware('can:purchases.create');
+
+    Route::post('products/quick', [ProductController::class, 'quickStore'])
+        ->name('products.quick')
+        ->middleware('can:products.create');
+
+    Route::get('products/create', [ProductController::class, 'create'])
+        ->name('products.create')
+        ->middleware('can:products.create');
+
+    Route::post('products', [ProductController::class, 'store'])
+        ->name('products.store')
+        ->middleware('can:products.create');
+
+    Route::get('products/{product}/edit', [ProductController::class, 'edit'])
+        ->name('products.edit')
+        ->middleware('can:products.update');
+
+    Route::patch('products/{product}', [ProductController::class, 'update'])
+        ->name('products.update')
+        ->middleware('can:products.update');
+
+    Route::delete('products/{product}', [ProductController::class, 'destroy'])
+        ->name('products.destroy')
+        ->middleware('can:products.update');
+
+    Route::get('purchases', [PurchaseController::class, 'index'])
+        ->name('purchases.index')
+        ->middleware('can:purchases.view');
+
+    Route::get('purchases/create', [PurchaseController::class, 'create'])
+        ->name('purchases.create')
+        ->middleware('can:purchases.create');
+
+    Route::post('purchases', [PurchaseController::class, 'store'])
+        ->name('purchases.store')
+        ->middleware('can:purchases.create');
+
+    Route::get('purchases/{purchase}/ticket', [PurchaseController::class, 'ticket'])
+        ->name('purchases.ticket')
+        ->middleware('can:purchases.view');
+
+    Route::get('inventory', [InventoryController::class, 'index'])
+        ->name('inventory.index')
+        ->middleware('can:inventory.view');
+
+    Route::get('roles', [RoleController::class, 'index'])
+        ->name('roles.index')
+        ->middleware('can:users.view');
+
+    Route::patch('roles/{role}', [RoleController::class, 'update'])
+        ->name('roles.update')
+        ->middleware('can:users.update');
+
+    Route::get('audit', [AuditLogController::class, 'index'])
+        ->name('audit.index')
+        ->middleware('can:users.view');
+});
+
+require __DIR__.'/settings.php';

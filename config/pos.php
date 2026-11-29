@@ -1,0 +1,42 @@
+<?php
+
+return [
+    /*
+    |--------------------------------------------------------------------------
+    | Main warehouse
+    |--------------------------------------------------------------------------
+    |
+    | Purchases automatically increase stock in this warehouse.
+    |
+    */
+
+    'warehouse' => 'matriz',
+
+    /*
+    |--------------------------------------------------------------------------
+    | Available tax rates (percent)
+    |--------------------------------------------------------------------------
+    */
+
+    'tax_rates' => [0, 8, 16],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Product search
+    |--------------------------------------------------------------------------
+    |
+    | Fields used by the purchase form search. Add more entries here (field =>
+    | label) to make them searchable and visible in the results; no UI changes
+    | are needed for simple text columns.
+    |
+    */
+
+    'product_search_fields' => [
+        'name' => 'Nombre',
+        'sku' => 'SKU',
+        'description' => 'Descripción',
+        'unit' => 'Unidad',
+    ],
+
+    'product_search_limit' => 20,
+];
