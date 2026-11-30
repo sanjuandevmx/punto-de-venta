@@ -33,6 +33,7 @@ class UsersModuleTest extends TestCase
 
         $this->post(route('users.store'), [
             'name' => 'New User',
+            'username' => 'newuser',
             'email' => 'new@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
@@ -48,6 +49,7 @@ class UsersModuleTest extends TestCase
 
         $this->actingAs($admin)->post(route('users.store'), [
             'name' => 'New Cashier',
+            'username' => 'cashier',
             'email' => 'cashier@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
@@ -55,6 +57,7 @@ class UsersModuleTest extends TestCase
         ])->assertRedirect(route('users.index'));
 
         $this->assertDatabaseHas('users', [
+            'username' => 'cashier',
             'email' => 'cashier@example.com',
             'role_id' => Role::where('slug', 'cajero')->value('id'),
         ]);
@@ -69,13 +72,13 @@ class UsersModuleTest extends TestCase
     public function test_deactivated_user_cannot_log_in(): void
     {
         User::factory()->inactive()->create([
-            'email' => 'inactive@example.com',
+            'username' => 'inactiveuser',
         ]);
 
         $this->post(route('login'), [
-            'email' => 'inactive@example.com',
+            'username' => 'inactiveuser',
             'password' => 'password',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrors('username');
 
         $this->assertGuest();
     }
@@ -139,18 +142,17 @@ class UsersModuleTest extends TestCase
         ]);
     }
 
-    public function test_registration_assigns_the_default_role(): void
+    public function test_public_registration_is_disabled(): void
     {
-        $this->post(route('register.store'), [
+        $this->post('/register', [
             'name' => 'Registered User',
             'email' => 'registered@example.com',
             'password' => 'password',
             'password_confirmation' => 'password',
-        ])->assertRedirect(route('dashboard', absolute: false));
+        ])->assertNotFound();
 
-        $this->assertDatabaseHas('users', [
+        $this->assertDatabaseMissing('users', [
             'email' => 'registered@example.com',
-            'role_id' => Role::where('slug', config('permissions.default_role'))->value('id'),
         ]);
     }
 }

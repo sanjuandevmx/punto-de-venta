@@ -9,7 +9,8 @@ export type Role = {
 export type User = {
     id: number;
     name: string;
-    email: string;
+    username: string;
+    email: string | null;
     avatar?: string;
     email_verified_at: string | null;
     role_id?: number | null;
@@ -30,7 +31,8 @@ export type Auth = {
 export type ManagedUser = {
     id: number;
     name: string;
-    email: string;
+    username: string;
+    email: string | null;
     active: boolean;
     last_login_at: string | null;
     role: Pick<Role, 'id' | 'name' | 'slug'> | null;

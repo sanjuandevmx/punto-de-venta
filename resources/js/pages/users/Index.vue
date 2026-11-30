@@ -81,7 +81,10 @@ const reactivate = (user: ManagedUser): void => {
                         <td class="px-4 py-3">
                             <div class="font-medium">{{ user.name }}</div>
                             <div class="text-muted-foreground">
-                                {{ user.email }}
+                                {{ user.username }}
+                                <span v-if="user.email">
+                                    · {{ user.email }}
+                                </span>
                             </div>
                         </td>
                         <td class="px-4 py-3">
