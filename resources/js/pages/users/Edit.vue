@@ -53,14 +53,25 @@ defineOptions({
             </div>
 
             <div class="grid gap-2">
-                <Label for="email">Correo electrónico</Label>
+                <Label for="username">Usuario de acceso</Label>
+                <Input
+                    id="username"
+                    name="username"
+                    :default-value="props.user.username"
+                    required
+                    autocomplete="username"
+                />
+                <InputError :message="errors.username" />
+            </div>
+
+            <div class="grid gap-2">
+                <Label for="email">Correo electrónico (opcional)</Label>
                 <Input
                     id="email"
                     type="email"
                     name="email"
-                    :default-value="props.user.email"
-                    required
-                    autocomplete="username"
+                    :default-value="props.user.email ?? ''"
+                    autocomplete="email"
                 />
                 <InputError :message="errors.email" />
             </div>

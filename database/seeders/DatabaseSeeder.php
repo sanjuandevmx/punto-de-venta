@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'admin@pos.test',
         ], [
             'name' => 'Administrador',
+            'username' => 'admin',
             'password' => 'password',
             'role_id' => Role::where('slug', 'admin')->value('id'),
             'email_verified_at' => now(),
@@ -33,6 +34,7 @@ class DatabaseSeeder extends Seeder
             'email' => 'test@example.com',
         ], [
             'name' => 'Test User',
+            'username' => 'testuser',
             'password' => 'password',
             'role_id' => Role::default()->id,
             'email_verified_at' => now(),

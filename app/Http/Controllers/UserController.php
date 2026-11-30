@@ -97,7 +97,7 @@ class UserController extends Controller
             abort(403, __('Debe existir al menos un administrador activo.'));
         }
 
-        foreach (['name', 'email', 'role_id', 'active'] as $field) {
+        foreach (['name', 'username', 'email', 'role_id', 'active'] as $field) {
             if (array_key_exists($field, $data) && $user->{$field} != $data[$field]) {
                 $changes[] = $field;
             }
@@ -184,6 +184,7 @@ class UserController extends Controller
         return [
             'id' => $user->id,
             'name' => $user->name,
+            'username' => $user->username,
             'email' => $user->email,
             'active' => $user->active,
             'last_login_at' => $user->last_login_at?->toISOString(),
