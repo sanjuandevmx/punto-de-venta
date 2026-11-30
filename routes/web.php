@@ -199,8 +199,20 @@ Route::middleware(['auth'])->group(function () {
         ->name('roles.index')
         ->middleware('can:users.view');
 
+    Route::get('roles/create', [RoleController::class, 'create'])
+        ->name('roles.create')
+        ->middleware('can:users.create');
+
+    Route::post('roles', [RoleController::class, 'store'])
+        ->name('roles.store')
+        ->middleware('can:users.create');
+
     Route::patch('roles/{role}', [RoleController::class, 'update'])
         ->name('roles.update')
+        ->middleware('can:users.update');
+
+    Route::delete('roles/{role}', [RoleController::class, 'destroy'])
+        ->name('roles.destroy')
         ->middleware('can:users.update');
 
     Route::get('audit', [AuditLogController::class, 'index'])
