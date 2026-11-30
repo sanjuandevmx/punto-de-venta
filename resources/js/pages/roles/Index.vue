@@ -1,13 +1,22 @@
 <script setup lang="ts">
-import { Form, Head } from '@inertiajs/vue3';
+import { Form, Head, Link, router } from '@inertiajs/vue3';
+import { Plus, Trash2 } from '@lucide/vue';
 import RoleController from '@/actions/App/Http/Controllers/RoleController';
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
-import { index as rolesIndex } from '@/routes/roles';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { usePermissions } from '@/composables/usePermissions';
+import { create as createRole, index as rolesIndex } from '@/routes/roles';
 import type { PermissionModule, Role } from '@/types';
 
+type ManagedRole = Role & {
+    permissions: string[];
+    users_count: number;
+};
+
 defineProps<{
-    roles: (Role & { permissions: string[] })[];
+    roles: ManagedRole[];
     modules: Record<string, PermissionModule>;
 }>();
 
@@ -22,19 +31,42 @@ defineOptions({
     },
 });
 
+const { can } = usePermissions();
+
 const permissionKey = (module: string, ability: string): string =>
     `${module}.${ability}`;
+
+const isAdmin = (role: ManagedRole): boolean =>
+    role.slug === 'admin' || role.permissions.includes('*');
+
+const remove = (role: ManagedRole): void => {
+    if (
+        confirm(
+            `¿Eliminar el rol ${role.name}? Esta acción no se puede deshacer.`,
+        )
+    ) {
+        router.delete(RoleController.destroy.url(role.id));
+    }
+};
 </script>
 
 <template>
     <Head title="Roles y permisos" />
 
     <div class="flex flex-col space-y-6">
-        <Heading
-            variant="small"
-            title="Roles y permisos"
-            description="Define a qué módulos puede acceder cada rol"
-        />
+        <div class="flex items-center justify-between gap-4">
+            <Heading
+                variant="small"
+                title="Roles y permisos"
+                description="Administra los roles y define a qué módulos puede acceder cada uno"
+            />
+            <Link v-if="can('users.create')" :href="createRole()">
+                <Button>
+                    <Plus class="mr-2 h-4 w-4" />
+                    Nuevo rol
+                </Button>
+            </Link>
+        </div>
 
         <div class="grid gap-4 lg:grid-cols-2">
             <section
@@ -46,15 +78,38 @@ const permissionKey = (module: string, ability: string): string =>
                     <div>
                         <h3 class="font-medium">{{ role.name }}</h3>
                         <p class="text-sm text-muted-foreground">
-                            {{ role.description }}
+                            {{ role.description || 'Sin descripción' }}
+                        </p>
+                        <p class="mt-1 text-xs text-muted-foreground">
+                            {{ role.slug }} ·
+                            {{ role.users_count }}
+                            {{
+                                role.users_count === 1 ? 'usuario' : 'usuarios'
+                            }}
                         </p>
                     </div>
-                    <span
-                        v-if="role.permissions.includes('*')"
-                        class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
-                    >
-                        Acceso completo
-                    </span>
+                    <div class="flex items-center gap-2">
+                        <span
+                            v-if="isAdmin(role)"
+                            class="rounded-full bg-primary/10 px-2 py-0.5 text-xs font-medium text-primary"
+                        >
+                            Acceso completo
+                        </span>
+                        <Button
+                            v-if="
+                                !isAdmin(role) &&
+                                role.users_count === 0 &&
+                                can('users.update')
+                            "
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            title="Eliminar rol"
+                            @click="remove(role)"
+                        >
+                            <Trash2 class="h-4 w-4" />
+                        </Button>
+                    </div>
                 </div>
 
                 <div
@@ -65,7 +120,39 @@ const permissionKey = (module: string, ability: string): string =>
                 </div>
 
                 <Form
-                    v-else
+                    v-if="!isAdmin(role) && can('users.update')"
+                    v-bind="RoleController.update.form(role.id)"
+                    class="grid gap-3 border-b pb-4 md:grid-cols-[1fr_1fr_auto]"
+                    v-slot="{ processing }"
+                >
+                    <div class="grid gap-2">
+                        <Label :for="`role-name-${role.id}`">Nombre</Label>
+                        <Input
+                            :id="`role-name-${role.id}`"
+                            name="name"
+                            :default-value="role.name"
+                            required
+                        />
+                    </div>
+                    <div class="grid gap-2">
+                        <Label :for="`role-description-${role.id}`">
+                            Descripción
+                        </Label>
+                        <Input
+                            :id="`role-description-${role.id}`"
+                            name="description"
+                            :default-value="role.description ?? ''"
+                        />
+                    </div>
+                    <div class="flex items-end">
+                        <Button type="submit" size="sm" :disabled="processing">
+                            Guardar nombre
+                        </Button>
+                    </div>
+                </Form>
+
+                <Form
+                    v-if="!isAdmin(role)"
                     v-bind="RoleController.update.form(role.id)"
                     class="space-y-4"
                     v-slot="{ processing }"

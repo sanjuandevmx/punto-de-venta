@@ -142,6 +142,104 @@ class UsersModuleTest extends TestCase
         ]);
     }
 
+    public function test_admin_can_create_a_role_with_permissions(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)->post(route('roles.store'), [
+            'name' => 'Auditor',
+            'slug' => 'Auditor Interno',
+            'description' => 'Solo lectura de reportes',
+            'permissions' => ['reports.view', 'sales.view'],
+        ])->assertRedirect(route('roles.index'));
+
+        $role = Role::where('slug', 'auditor-interno')->firstOrFail();
+
+        $this->assertSame('Auditor', $role->name);
+        $this->assertDatabaseHas('role_permissions', [
+            'role_id' => $role->id,
+            'permission' => 'reports.view',
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'user_id' => $admin->id,
+            'module' => 'users',
+            'action' => 'role.created',
+        ]);
+    }
+
+    public function test_admin_can_rename_a_role_without_changing_its_slug(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $role = Role::where('slug', 'supervisor')->firstOrFail();
+
+        $this->patch(route('roles.update', $role), [
+            'name' => 'Supervisor General',
+            'description' => 'Supervisión ampliada',
+        ])->assertRedirect(route('roles.index'));
+
+        $this->assertSame('Supervisor General', $role->fresh()->name);
+        $this->assertSame('supervisor', $role->fresh()->slug);
+        $this->assertTrue(AuditLog::where('action', 'role.updated')->exists());
+    }
+
+    public function test_admin_role_cannot_be_renamed_or_deleted(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $role = Role::where('slug', 'admin')->firstOrFail();
+
+        $this->patch(route('roles.update', $role), [
+            'name' => 'Super Admin',
+        ])->assertForbidden();
+
+        $this->delete(route('roles.destroy', $role))->assertForbidden();
+
+        $this->assertSame('Administrador', $role->fresh()->name);
+    }
+
+    public function test_role_with_users_cannot_be_deleted_but_empty_role_can(): void
+    {
+        $this->actingAs(User::factory()->admin()->create());
+
+        $assigned = Role::create([
+            'name' => 'Con usuarios',
+            'slug' => 'con-usuarios',
+        ]);
+        User::factory()->create(['role_id' => $assigned->id]);
+
+        $this->delete(route('roles.destroy', $assigned))
+            ->assertSessionHasErrors('role');
+        $this->assertDatabaseHas('roles', ['id' => $assigned->id]);
+
+        $empty = Role::create([
+            'name' => 'Sin usuarios',
+            'slug' => 'sin-usuarios',
+        ]);
+
+        $this->delete(route('roles.destroy', $empty))
+            ->assertRedirect(route('roles.index'));
+
+        $this->assertDatabaseMissing('roles', ['id' => $empty->id]);
+        $this->assertTrue(AuditLog::where('action', 'role.deleted')->exists());
+    }
+
+    public function test_cashier_cannot_manage_roles(): void
+    {
+        $this->actingAs(User::factory()->withRole('cajero')->create());
+
+        $role = Role::where('slug', 'supervisor')->firstOrFail();
+
+        $this->get(route('roles.create'))->assertForbidden();
+        $this->post(route('roles.store'), [
+            'name' => 'Rol oculto',
+            'slug' => 'rol-oculto',
+        ])->assertForbidden();
+        $this->delete(route('roles.destroy', $role))->assertForbidden();
+
+        $this->assertDatabaseMissing('roles', ['slug' => 'rol-oculto']);
+    }
+
     public function test_public_registration_is_disabled(): void
     {
         $this->post('/register', [
