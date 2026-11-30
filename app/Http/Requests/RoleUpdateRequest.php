@@ -29,6 +29,8 @@ class RoleUpdateRequest extends FormRequest
         }
 
         return [
+            'name' => ['sometimes', 'required', 'string', 'max:100'],
+            'description' => ['sometimes', 'nullable', 'string', 'max:255'],
             'permissions' => ['array'],
             'permissions.*' => ['string', Rule::in($allowed)],
         ];
