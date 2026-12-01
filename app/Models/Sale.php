@@ -11,10 +11,12 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property string $folio
+ * @property int|null $pre_order_id
  * @property int $warehouse_id
  * @property int|null $user_id
  * @property Carbon $sale_date
  * @property string $subtotal
+ * @property string $taxes
  * @property string $discount_percent
  * @property string $discount_amount
  * @property string $total
@@ -30,10 +32,12 @@ use Illuminate\Support\Carbon;
  */
 #[Fillable([
     'folio',
+    'pre_order_id',
     'warehouse_id',
     'user_id',
     'sale_date',
     'subtotal',
+    'taxes',
     'discount_percent',
     'discount_amount',
     'total',
@@ -59,6 +63,14 @@ class Sale extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return BelongsTo<PreOrder, $this>
+     */
+    public function preOrder(): BelongsTo
+    {
+        return $this->belongsTo(PreOrder::class);
     }
 
     /**
@@ -91,6 +103,7 @@ class Sale extends Model
             'sale_date' => 'date',
             'cancelled_at' => 'datetime',
             'subtotal' => 'decimal:2',
+            'taxes' => 'decimal:2',
             'discount_percent' => 'decimal:2',
             'discount_amount' => 'decimal:2',
             'total' => 'decimal:2',

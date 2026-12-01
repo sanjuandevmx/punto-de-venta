@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\InventoryController;
+use App\Http\Controllers\PreOrderController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReportController;
@@ -118,6 +119,50 @@ Route::middleware(['auth'])->group(function () {
     Route::get('purchases/{purchase}/ticket', [PurchaseController::class, 'ticket'])
         ->name('purchases.ticket')
         ->middleware('can:purchases.view');
+
+    Route::get('pre-orders/products/search', [ProductController::class, 'searchForPreOrder'])
+        ->name('pre-orders.products.search')
+        ->middleware('can:preorders.create');
+
+    Route::get('pre-orders/find', [PreOrderController::class, 'find'])
+        ->name('pre-orders.find')
+        ->middleware('can:preorders.view');
+
+    Route::get('pre-orders', [PreOrderController::class, 'index'])
+        ->name('pre-orders.index')
+        ->middleware('can:preorders.view');
+
+    Route::get('pre-orders/create', [PreOrderController::class, 'create'])
+        ->name('pre-orders.create')
+        ->middleware('can:preorders.create');
+
+    Route::post('pre-orders', [PreOrderController::class, 'store'])
+        ->name('pre-orders.store')
+        ->middleware('can:preorders.create');
+
+    Route::get('pre-orders/{preOrder}/receipt', [PreOrderController::class, 'receipt'])
+        ->name('pre-orders.receipt')
+        ->middleware('can:preorders.view');
+
+    Route::get('pre-orders/{preOrder}/process', [PreOrderController::class, 'processForm'])
+        ->name('pre-orders.process')
+        ->middleware('can:preorders.process');
+
+    Route::post('pre-orders/{preOrder}/complete', [PreOrderController::class, 'complete'])
+        ->name('pre-orders.complete')
+        ->middleware('can:preorders.process');
+
+    Route::get('pre-orders/{preOrder}/confirmation', [PreOrderController::class, 'confirmation'])
+        ->name('pre-orders.confirmation')
+        ->middleware('can:preorders.view');
+
+    Route::post('pre-orders/{preOrder}/cancel', [PreOrderController::class, 'cancel'])
+        ->name('pre-orders.cancel')
+        ->middleware('can:preorders.cancel');
+
+    Route::get('pre-orders/{preOrder}', [PreOrderController::class, 'show'])
+        ->name('pre-orders.show')
+        ->middleware('can:preorders.view');
 
     Route::get('sales', [SaleController::class, 'index'])
         ->name('sales.index')

@@ -65,6 +65,15 @@ return [
                 'move' => 'Realizar movimientos',
             ],
         ],
+        'preorders' => [
+            'label' => 'Pre-órdenes',
+            'abilities' => [
+                'view' => 'Consultar pre-órdenes',
+                'create' => 'Crear pre-órdenes',
+                'process' => 'Procesar pre-órdenes',
+                'cancel' => 'Cancelar pre-órdenes',
+            ],
+        ],
         'sales' => [
             'label' => 'Ventas',
             'abilities' => [
@@ -109,7 +118,20 @@ return [
                 'purchases.*',
                 'inventory.*',
                 'sales.*',
+                'preorders.*',
                 'reports.*',
+            ],
+        ],
+        'encargado-ventas' => [
+            'label' => 'Encargado de ventas',
+            'description' => 'Valida y formaliza pre-órdenes de venta',
+            'permissions' => [
+                'dashboard.view',
+                'products.view',
+                'sales.*',
+                'preorders.view',
+                'preorders.process',
+                'preorders.cancel',
             ],
         ],
         'almacen' => [
@@ -131,6 +153,8 @@ return [
                 'dashboard.view',
                 'products.view',
                 'sales.*',
+                'preorders.view',
+                'preorders.create',
             ],
         ],
         'supervisor' => [

@@ -59,6 +59,9 @@
             <h1>{{ config('app.name') }}</h1>
             <p>TICKET DE VENTA</p>
             <p>Folio: {{ $sale->folio }}</p>
+            @if ($sale->pre_order_id)
+                <p>Pre-orden: {{ $sale->preOrder?->folio }}</p>
+            @endif
         </div>
 
         <div class="meta">
@@ -91,6 +94,7 @@
 
         <div class="totals">
             <div><span>Subtotal</span><span>{{ number_format((float) $sale->subtotal, 2) }}</span></div>
+            <div><span>Impuestos</span><span>{{ number_format((float) $sale->taxes, 2) }}</span></div>
             <div><span>Descuento ({{ (float) $sale->discount_percent }}%)</span><span>-{{ number_format((float) $sale->discount_amount, 2) }}</span></div>
             <div class="total"><span>TOTAL</span><span>{{ number_format((float) $sale->total, 2) }}</span></div>
         </div>

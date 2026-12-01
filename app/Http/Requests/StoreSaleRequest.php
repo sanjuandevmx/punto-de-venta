@@ -35,6 +35,7 @@ class StoreSaleRequest extends FormRequest
                 Rule::exists('products', 'id')->where(fn ($query) => $query->where('active', true)),
             ],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
+            'items.*.tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'items.*.serial_numbers' => ['sometimes', 'array'],
             'items.*.serial_numbers.*' => ['string', 'max:100', 'distinct'],
         ];
