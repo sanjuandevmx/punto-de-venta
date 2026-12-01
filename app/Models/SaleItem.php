@@ -12,6 +12,8 @@ use Illuminate\Support\Carbon;
  * @property int $sale_id
  * @property int $product_id
  * @property int $quantity
+ * @property string $tax_rate
+ * @property string $tax_amount
  * @property string $unit_price
  * @property string $amount
  * @property Carbon $created_at
@@ -19,7 +21,7 @@ use Illuminate\Support\Carbon;
  * @property Sale $sale
  * @property Product $product
  */
-#[Fillable(['sale_id', 'product_id', 'quantity', 'unit_price', 'amount'])]
+#[Fillable(['sale_id', 'product_id', 'quantity', 'tax_rate', 'tax_amount', 'unit_price', 'amount'])]
 class SaleItem extends Model
 {
     /**
@@ -45,6 +47,8 @@ class SaleItem extends Model
     {
         return [
             'quantity' => 'integer',
+            'tax_rate' => 'decimal:2',
+            'tax_amount' => 'decimal:2',
             'unit_price' => 'decimal:2',
             'amount' => 'decimal:2',
         ];

@@ -57,6 +57,16 @@ class ProductController extends Controller
         return $this->searchResponse($request);
     }
 
+    /**
+     * Search products for the pre-order cart.
+     */
+    public function searchForPreOrder(Request $request): JsonResponse
+    {
+        $this->authorize('preorders.create');
+
+        return $this->searchResponse($request);
+    }
+
     private function searchResponse(Request $request): JsonResponse
     {
         $term = trim((string) $request->query('q', ''));
