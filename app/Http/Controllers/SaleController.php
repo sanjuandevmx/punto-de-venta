@@ -6,12 +6,13 @@ use App\Http\Requests\CancelSaleRequest;
 use App\Http\Requests\StoreSaleRequest;
 use App\Http\Requests\StoreSaleReturnRequest;
 use App\Models\AuditLog;
-use App\Models\Product;
+use App\Models\ProductSerial;
 use App\Models\Sale;
 use App\Models\SaleReturn;
 use App\Models\SaleReturnItem;
 use App\Models\Warehouse;
 use App\Services\InventoryService;
+use App\Services\SaleService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -23,7 +24,10 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class SaleController extends Controller
 {
-    public function __construct(private readonly InventoryService $inventory) {}
+    public function __construct(
+        private readonly InventoryService $inventory,
+        private readonly SaleService $saleService,
+    ) {}
 
     public function index(): Response
     {
@@ -80,6 +84,16 @@ class SaleController extends Controller
                     'quantity' => (int) $stock->quantity,
                 ])
                 ->all(),
+            'serials' => ProductSerial::where('status', ProductSerial::ACTIVO)
+                ->whereNotNull('warehouse_id')
+                ->get(['id', 'product_id', 'warehouse_id', 'serial_number'])
+                ->map(fn (ProductSerial $serial): array => [
+                    'id' => $serial->id,
+                    'product_id' => $serial->product_id,
+                    'warehouse_id' => $serial->warehouse_id,
+                    'serial_number' => $serial->serial_number,
+                ])
+                ->all(),
             'suggestedFolio' => 'VEN-'.now()->format('Ymd').'-'.strtoupper(Str::random(4)),
             'mainWarehouseId' => Warehouse::main()->id,
         ]);
@@ -90,76 +104,7 @@ class SaleController extends Controller
      */
     public function store(StoreSaleRequest $request): SymfonyResponse
     {
-        $data = $request->validated();
-        $products = Product::whereIn('id', array_column($data['items'], 'product_id'))
-            ->get()
-            ->keyBy('id');
-
-        $subtotal = 0.0;
-        $lines = [];
-
-        foreach ($data['items'] as $item) {
-            $product = $products->get($item['product_id']);
-
-            if (! $product) {
-                abort(422, 'Uno de los productos ya no está disponible.');
-            }
-
-            $unitPrice = (float) $product->price;
-            $amount = round(((int) $item['quantity']) * $unitPrice, 2);
-            $subtotal += $amount;
-
-            $lines[] = [
-                'product_id' => $product->id,
-                'quantity' => (int) $item['quantity'],
-                'unit_price' => $unitPrice,
-                'amount' => $amount,
-            ];
-        }
-
-        $subtotal = round($subtotal, 2);
-        $discountPercent = round((float) ($data['discount_percent'] ?? 0), 2);
-        $discountAmount = round($subtotal * $discountPercent / 100, 2);
-        $total = round($subtotal - $discountAmount, 2);
-
-        $warehouse = Warehouse::query()->whereKey($data['warehouse_id'])->firstOrFail();
-        $userId = $request->user()->id;
-
-        $sale = DB::transaction(function () use ($data, $lines, $products, $warehouse, $userId, $subtotal, $discountPercent, $discountAmount, $total): Sale {
-            $sale = Sale::create([
-                'folio' => $data['folio'],
-                'warehouse_id' => $warehouse->id,
-                'user_id' => $userId,
-                'sale_date' => $data['sale_date'],
-                'subtotal' => $subtotal,
-                'discount_percent' => $discountPercent,
-                'discount_amount' => $discountAmount,
-                'total' => $total,
-                'payment_method' => $data['payment_method'],
-                'notes' => $data['notes'] ?? null,
-            ]);
-
-            foreach ($lines as $line) {
-                $sale->items()->create($line);
-
-                $product = $products->get($line['product_id']);
-
-                if (! $product) {
-                    abort(422, 'Uno de los productos ya no está disponible.');
-                }
-
-                $this->inventory->decrease($product, $line['quantity'], $warehouse, $sale);
-            }
-
-            return $sale;
-        });
-
-        AuditLog::record('sale.created', 'sales', $sale, [
-            'folio' => $sale->folio,
-            'warehouse' => $warehouse->code,
-            'total' => $sale->total,
-            'items' => count($lines),
-        ]);
+        $sale = $this->saleService->create($request->validated(), $request->user()->id);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Venta registrada correctamente.')]);
 
@@ -188,6 +133,14 @@ class SaleController extends Controller
             foreach ($lines as $line) {
                 $this->inventory->increase($line->product, $line->quantity, $sale, $warehouse);
             }
+
+            ProductSerial::where('sale_id', $sale->id)
+                ->update([
+                    'status' => ProductSerial::ACTIVO,
+                    'sale_id' => null,
+                    'sale_item_id' => null,
+                    'warehouse_id' => $warehouse->id,
+                ]);
         });
 
         AuditLog::record('sale.cancelled', 'sales', $sale, [
@@ -325,7 +278,7 @@ class SaleController extends Controller
     {
         $this->authorize('sales.view');
 
-        $sale->load(['warehouse', 'user', 'items.product']);
+        $sale->load(['warehouse', 'user', 'items.product', 'preOrder']);
 
         return view('sales.ticket', [
             'sale' => $sale,
