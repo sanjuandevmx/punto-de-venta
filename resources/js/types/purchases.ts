@@ -105,6 +105,28 @@ export type TransferStock = {
     quantity: number;
 };
 
+export type PendingSerialRow = {
+    product_id: number;
+    product: string;
+    sku: string | null;
+    warehouse_id: number | null;
+    warehouse: string;
+    quantity: number;
+    assigned: number;
+    pending: number;
+};
+
+export type SerialHistoryEntry = {
+    id: number;
+    serial_number: string;
+    product: string;
+    warehouse: string;
+    status: string;
+    sale_folio: string | null;
+    transfer: string | null;
+    created_at: string;
+};
+
 export type PurchaseCartItem = {
     product_id: number | null;
     quantity: number;

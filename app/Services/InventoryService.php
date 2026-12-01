@@ -6,6 +6,7 @@ use App\Models\InventoryMovement;
 use App\Models\InventoryStock;
 use App\Models\InventoryTransfer;
 use App\Models\Product;
+use App\Models\ProductSerial;
 use App\Models\Warehouse;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
@@ -53,6 +54,8 @@ class InventoryService
 
     /**
      * Move units between warehouses in a single transaction.
+     *
+     * @param  array<int, string>  $serialNumbers
      */
     public function transfer(
         Product $product,
@@ -60,6 +63,7 @@ class InventoryService
         Warehouse $from,
         Warehouse $to,
         ?string $notes = null,
+        array $serialNumbers = [],
     ): InventoryTransfer {
         if ($from->is($to)) {
             throw ValidationException::withMessages([
@@ -73,7 +77,7 @@ class InventoryService
             ]);
         }
 
-        return DB::transaction(function () use ($product, $quantity, $from, $to, $notes): InventoryTransfer {
+        return DB::transaction(function () use ($product, $quantity, $from, $to, $notes, $serialNumbers): InventoryTransfer {
             $transfer = InventoryTransfer::create([
                 'product_id' => $product->id,
                 'from_warehouse_id' => $from->id,
@@ -85,6 +89,23 @@ class InventoryService
 
             $this->decrease($product, $quantity, $from, $transfer);
             $this->increase($product, $quantity, $transfer, $to);
+
+            if ($serialNumbers !== []) {
+                $updated = ProductSerial::whereIn('serial_number', $serialNumbers)
+                    ->where('product_id', $product->id)
+                    ->where('warehouse_id', $from->id)
+                    ->where('status', ProductSerial::ACTIVO)
+                    ->update([
+                        'warehouse_id' => $to->id,
+                        'inventory_transfer_id' => $transfer->id,
+                    ]);
+
+                if ($updated !== count($serialNumbers)) {
+                    throw ValidationException::withMessages([
+                        'serial_numbers' => 'Algunos números de serie no están disponibles en el almacén de origen.',
+                    ]);
+                }
+            }
 
             return $transfer;
         });
