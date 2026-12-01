@@ -163,6 +163,18 @@ Route::middleware(['auth'])->group(function () {
         ->name('inventory.index')
         ->middleware('can:inventory.view');
 
+    Route::get('inventory/serials', [InventoryController::class, 'serials'])
+        ->name('inventory.serials.index')
+        ->middleware('can:inventory.view');
+
+    Route::get('inventory/serials/create', [InventoryController::class, 'createSerial'])
+        ->name('inventory.serials.create')
+        ->middleware('can:inventory.update');
+
+    Route::post('inventory/serials', [InventoryController::class, 'storeSerials'])
+        ->name('inventory.serials.store')
+        ->middleware('can:inventory.update');
+
     Route::get('inventory/transfers/create', [InventoryController::class, 'createTransfer'])
         ->name('inventory.transfers.create')
         ->middleware('can:inventory.create');

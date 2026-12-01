@@ -2,6 +2,7 @@
 import { Link } from '@inertiajs/vue3';
 import {
     BarChart3,
+    Barcode,
     BookOpen,
     Building2,
     CreditCard,
@@ -33,6 +34,7 @@ import { usePermissions } from '@/composables/usePermissions';
 import { index as auditIndex } from '@/routes/audit';
 import { dashboard } from '@/routes';
 import { index as inventoryIndex } from '@/routes/inventory';
+import { index as serialsIndex } from '@/routes/inventory/serials';
 import { index as productsIndex } from '@/routes/products';
 import { index as purchasesIndex } from '@/routes/purchases';
 import { index as reportsIndex } from '@/routes/reports';
@@ -104,6 +106,11 @@ const mainNavItems = computed<NavItem[]>(() => {
                 title: 'Almacenes',
                 href: warehousesIndex(),
                 icon: Building2,
+            },
+            {
+                title: 'Trazabilidad',
+                href: serialsIndex(),
+                icon: Barcode,
             },
         );
     }

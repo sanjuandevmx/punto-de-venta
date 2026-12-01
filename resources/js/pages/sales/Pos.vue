@@ -9,7 +9,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { index as salesIndex, store as storeSale } from '@/routes/sales';
 import { search as searchSaleProducts } from '@/routes/sales/products';
-import type { PurchaseProductOption, SaleCartItem, SaleStock } from '@/types';
+import type {
+    PurchaseProductOption,
+    SaleCartItem,
+    SaleStock,
+    SerialOption,
+} from '@/types';
 
 type WarehouseOption = {
     id: number;
@@ -27,6 +32,7 @@ const props = defineProps<{
     paymentMethods: Record<string, string>;
     productSearchFields: Record<string, string>;
     stocks: SaleStock[];
+    serials: SerialOption[];
     suggestedFolio: string;
     mainWarehouseId: number;
 }>();
@@ -78,6 +84,29 @@ const stockFor = (productId: number): number =>
             stock.product_id === productId &&
             stock.warehouse_id === form.warehouse_id,
     )?.quantity ?? 0;
+
+const availableSerials = (productId: number): SerialOption[] =>
+    props.serials.filter(
+        (serial) =>
+            serial.product_id === productId &&
+            serial.warehouse_id === form.warehouse_id,
+    );
+
+const toggleSerial = (item: SaleCartItem, serialNumber: string): void => {
+    const index = item.serial_numbers.indexOf(serialNumber);
+
+    if (index === -1) {
+        item.serial_numbers.push(serialNumber);
+    } else {
+        item.serial_numbers.splice(index, 1);
+    }
+};
+
+const clearSerialsOnWarehouseChange = (): void => {
+    form.items.forEach((item) => {
+        item.serial_numbers = [];
+    });
+};
 
 const runSearch = async (): Promise<void> => {
     searchLoading.value = true;
@@ -151,6 +180,7 @@ const addToCart = (product: PurchaseProductOption): void => {
             unit: product.unit,
             unit_price: Number(product.price ?? 0),
             quantity: 1,
+            serial_numbers: [],
         });
     }
 
@@ -197,6 +227,18 @@ const hasInsufficientStock = computed(() =>
     ),
 );
 
+const requiredSerialsFor = (item: SaleCartItem): number =>
+    Math.min(
+        Number(item.quantity || 0),
+        availableSerials(item.product_id).length,
+    );
+
+const serialsComplete = computed(() =>
+    form.items.every(
+        (item) => item.serial_numbers.length === requiredSerialsFor(item),
+    ),
+);
+
 const warehouseName = computed(
     () =>
         props.warehouses.find((warehouse) => warehouse.id === form.warehouse_id)
@@ -214,6 +256,7 @@ const submit = (): void => {
         items: data.items.map((item) => ({
             product_id: item.product_id,
             quantity: Number(item.quantity),
+            serial_numbers: item.serial_numbers,
         })),
     })).post(storeSale.url());
 };
@@ -257,6 +300,7 @@ onBeforeUnmount(() => {
                             v-model.number="form.warehouse_id"
                             required
                             class="h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm focus:ring-2 focus:ring-ring focus:outline-none"
+                            @change="clearSerialsOnWarehouseChange"
                         >
                             <option
                                 v-for="warehouse in warehouses"
@@ -428,6 +472,49 @@ onBeforeUnmount(() => {
                             >
                                 <Trash2 class="h-4 w-4" />
                             </Button>
+
+                            <div
+                                v-if="
+                                    availableSerials(item.product_id).length > 0
+                                "
+                                class="rounded-md border bg-muted/20 p-3 md:col-span-4"
+                            >
+                                <div class="mb-2 text-xs font-medium">
+                                    Números de serie disponibles
+                                    <span class="text-muted-foreground">
+                                        ({{ item.serial_numbers.length }} /
+                                        {{ requiredSerialsFor(item) }}
+                                        requeridos)
+                                    </span>
+                                </div>
+                                <div
+                                    class="flex max-h-28 flex-wrap gap-2 overflow-y-auto"
+                                >
+                                    <label
+                                        v-for="serial in availableSerials(
+                                            item.product_id,
+                                        )"
+                                        :key="serial.id"
+                                        class="flex items-center gap-1.5 rounded border bg-background px-2 py-1 text-xs"
+                                    >
+                                        <input
+                                            type="checkbox"
+                                            :checked="
+                                                item.serial_numbers.includes(
+                                                    serial.serial_number,
+                                                )
+                                            "
+                                            @change="
+                                                toggleSerial(
+                                                    item,
+                                                    serial.serial_number,
+                                                )
+                                            "
+                                        />
+                                        {{ serial.serial_number }}
+                                    </label>
+                                </div>
+                            </div>
                         </div>
                     </div>
 
@@ -446,7 +533,11 @@ onBeforeUnmount(() => {
                 <div class="flex items-center gap-4">
                     <Button
                         type="submit"
-                        :disabled="form.processing || form.items.length === 0"
+                        :disabled="
+                            form.processing ||
+                            form.items.length === 0 ||
+                            !serialsComplete
+                        "
                     >
                         Confirmar venta
                     </Button>

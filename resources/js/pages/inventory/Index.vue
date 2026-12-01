@@ -7,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { usePermissions } from '@/composables/usePermissions';
 import { index as inventoryIndex } from '@/routes/inventory';
+import { index as serialsIndex } from '@/routes/inventory/serials';
 import { create as createTransfer } from '@/routes/inventory/transfers';
 import { index as warehousesIndex } from '@/routes/warehouses';
 import type {
@@ -23,6 +24,7 @@ const props = defineProps<{
         products: number;
         negative: number;
         warehouses: number;
+        pending_serials: number;
     };
     stocks: StockItem[];
     movements: InventoryMovementEntry[];
@@ -85,6 +87,9 @@ const referenceLabel = (movement: InventoryMovementEntry): string => {
                 description="Existencias por almacén y historial de entradas y salidas"
             />
             <div class="flex flex-wrap gap-2">
+                <Link :href="serialsIndex()">
+                    <Button variant="outline" size="sm"> Trazabilidad </Button>
+                </Link>
                 <Link :href="warehousesIndex()">
                     <Button variant="outline" size="sm">
                         <WarehouseIcon class="mr-1 h-4 w-4" />
@@ -100,7 +105,7 @@ const referenceLabel = (movement: InventoryMovementEntry): string => {
             </div>
         </div>
 
-        <div class="grid gap-4 sm:grid-cols-3">
+        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <div class="rounded-xl border bg-background p-4">
                 <div class="text-sm text-muted-foreground">
                     Productos con stock
@@ -139,6 +144,33 @@ const referenceLabel = (movement: InventoryMovementEntry): string => {
                     {{ totals.negative }}
                 </div>
             </div>
+            <Link :href="serialsIndex()">
+                <div
+                    class="h-full rounded-xl border p-4 transition-colors hover:bg-accent/50"
+                    :class="
+                        totals.pending_serials > 0
+                            ? 'border-amber-300 bg-amber-50 dark:border-amber-800 dark:bg-amber-950/30'
+                            : 'bg-background'
+                    "
+                >
+                    <div class="text-sm text-muted-foreground">
+                        Sin trazabilidad
+                    </div>
+                    <div
+                        class="mt-1 text-2xl font-semibold"
+                        :class="
+                            totals.pending_serials > 0
+                                ? 'text-amber-700 dark:text-amber-300'
+                                : ''
+                        "
+                    >
+                        {{ totals.pending_serials }}
+                    </div>
+                    <div class="mt-1 text-xs text-muted-foreground">
+                        Unidades sin número de serie →
+                    </div>
+                </div>
+            </Link>
         </div>
 
         <form

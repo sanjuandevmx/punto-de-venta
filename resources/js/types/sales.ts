@@ -11,6 +11,13 @@ export type Sale = {
     items_count: number;
 };
 
+export type SerialOption = {
+    id: number;
+    product_id: number;
+    warehouse_id: number | null;
+    serial_number: string;
+};
+
 export type SaleCartItem = {
     uid: number;
     product_id: number;
@@ -20,6 +27,7 @@ export type SaleCartItem = {
     unit: string;
     unit_price: number;
     quantity: number;
+    serial_numbers: string[];
 };
 
 export type SaleStock = {

@@ -7,6 +7,7 @@ use App\Http\Requests\StoreSaleRequest;
 use App\Http\Requests\StoreSaleReturnRequest;
 use App\Models\AuditLog;
 use App\Models\Product;
+use App\Models\ProductSerial;
 use App\Models\Sale;
 use App\Models\SaleReturn;
 use App\Models\SaleReturnItem;
@@ -80,6 +81,16 @@ class SaleController extends Controller
                     'quantity' => (int) $stock->quantity,
                 ])
                 ->all(),
+            'serials' => ProductSerial::where('status', ProductSerial::ACTIVO)
+                ->whereNotNull('warehouse_id')
+                ->get(['id', 'product_id', 'warehouse_id', 'serial_number'])
+                ->map(fn (ProductSerial $serial): array => [
+                    'id' => $serial->id,
+                    'product_id' => $serial->product_id,
+                    'warehouse_id' => $serial->warehouse_id,
+                    'serial_number' => $serial->serial_number,
+                ])
+                ->all(),
             'suggestedFolio' => 'VEN-'.now()->format('Ymd').'-'.strtoupper(Str::random(4)),
             'mainWarehouseId' => Warehouse::main()->id,
         ]);
@@ -105,6 +116,19 @@ class SaleController extends Controller
                 abort(422, 'Uno de los productos ya no está disponible.');
             }
 
+            $availableSerials = ProductSerial::where('product_id', $product->id)
+                ->where('warehouse_id', $data['warehouse_id'])
+                ->where('status', ProductSerial::ACTIVO)
+                ->count();
+            $requiredSerials = min((int) $item['quantity'], $availableSerials);
+            $selectedSerials = $item['serial_numbers'] ?? [];
+
+            if (count($selectedSerials) !== $requiredSerials) {
+                throw ValidationException::withMessages([
+                    'items' => "Debes seleccionar {$requiredSerials} números de serie para {$product->name}.",
+                ]);
+            }
+
             $unitPrice = (float) $product->price;
             $amount = round(((int) $item['quantity']) * $unitPrice, 2);
             $subtotal += $amount;
@@ -114,6 +138,7 @@ class SaleController extends Controller
                 'quantity' => (int) $item['quantity'],
                 'unit_price' => $unitPrice,
                 'amount' => $amount,
+                'serial_numbers' => $selectedSerials,
             ];
         }
 
@@ -140,7 +165,12 @@ class SaleController extends Controller
             ]);
 
             foreach ($lines as $line) {
-                $sale->items()->create($line);
+                $saleItem = $sale->items()->create([
+                    'product_id' => $line['product_id'],
+                    'quantity' => $line['quantity'],
+                    'unit_price' => $line['unit_price'],
+                    'amount' => $line['amount'],
+                ]);
 
                 $product = $products->get($line['product_id']);
 
@@ -149,6 +179,24 @@ class SaleController extends Controller
                 }
 
                 $this->inventory->decrease($product, $line['quantity'], $warehouse, $sale);
+
+                if ($line['serial_numbers'] !== []) {
+                    $updated = ProductSerial::whereIn('serial_number', $line['serial_numbers'])
+                        ->where('product_id', $product->id)
+                        ->where('warehouse_id', $warehouse->id)
+                        ->where('status', ProductSerial::ACTIVO)
+                        ->update([
+                            'status' => ProductSerial::VENDIDO,
+                            'sale_id' => $sale->id,
+                            'sale_item_id' => $saleItem->id,
+                        ]);
+
+                    if ($updated !== count($line['serial_numbers'])) {
+                        throw ValidationException::withMessages([
+                            'items' => 'Algunos números de serie no están disponibles en este almacén.',
+                        ]);
+                    }
+                }
             }
 
             return $sale;
@@ -188,6 +236,14 @@ class SaleController extends Controller
             foreach ($lines as $line) {
                 $this->inventory->increase($line->product, $line->quantity, $sale, $warehouse);
             }
+
+            ProductSerial::where('sale_id', $sale->id)
+                ->update([
+                    'status' => ProductSerial::ACTIVO,
+                    'sale_id' => null,
+                    'sale_item_id' => null,
+                    'warehouse_id' => $warehouse->id,
+                ]);
         });
 
         AuditLog::record('sale.cancelled', 'sales', $sale, [

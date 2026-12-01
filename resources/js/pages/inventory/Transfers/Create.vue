@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import { ArrowRightLeft } from '@lucide/vue';
-import { computed } from 'vue';
+import { computed, watch } from 'vue';
 import InventoryController from '@/actions/App/Http/Controllers/InventoryController';
 import Heading from '@/components/Heading.vue';
 import InputError from '@/components/InputError.vue';
@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { index as inventoryIndex } from '@/routes/inventory';
-import type { TransferProduct, TransferStock } from '@/types';
+import type { SerialOption, TransferProduct, TransferStock } from '@/types';
 
 type WarehouseOption = {
     id: number;
@@ -22,6 +22,7 @@ const props = defineProps<{
     warehouses: WarehouseOption[];
     products: TransferProduct[];
     stocks: TransferStock[];
+    serials: SerialOption[];
     mainWarehouseId: number;
 }>();
 
@@ -43,6 +44,7 @@ const form = useForm({
         )?.id ?? null,
     quantity: 1,
     notes: '',
+    serial_numbers: [] as string[],
 });
 
 const available = computed<number>(() => {
@@ -55,6 +57,32 @@ const available = computed<number>(() => {
     return stock?.quantity ?? 0;
 });
 
+const availableSerials = computed<SerialOption[]>(() =>
+    props.serials.filter(
+        (serial) =>
+            serial.product_id === form.product_id &&
+            serial.warehouse_id === form.from_warehouse_id,
+    ),
+);
+
+const requiredSerials = computed<number>(() =>
+    Math.min(Number(form.quantity), availableSerials.value.length),
+);
+
+const serialsReady = computed<boolean>(
+    () => form.serial_numbers.length === requiredSerials.value,
+);
+
+const toggleSerial = (serialNumber: string): void => {
+    const index = form.serial_numbers.indexOf(serialNumber);
+
+    if (index === -1) {
+        form.serial_numbers.push(serialNumber);
+    } else {
+        form.serial_numbers.splice(index, 1);
+    }
+};
+
 const willBeNegative = computed<boolean>(
     () => Number(form.quantity) > available.value,
 );
@@ -62,8 +90,13 @@ const willBeNegative = computed<boolean>(
 const canTransfer = computed<boolean>(
     () =>
         props.warehouses.length > 1 &&
-        form.from_warehouse_id !== form.to_warehouse_id,
+        form.from_warehouse_id !== form.to_warehouse_id &&
+        serialsReady.value,
 );
+
+watch([() => form.product_id, () => form.from_warehouse_id], () => {
+    form.serial_numbers = [];
+});
 
 const warehouseName = (id: number | null): string =>
     props.warehouses.find((warehouse) => warehouse.id === id)?.name ?? '—';
@@ -204,6 +237,38 @@ const submit = (): void => {
                     La existencia quedará en negativo. El sistema lo permite y
                     lo mostrará en el reporte de inventario.
                 </p>
+            </div>
+
+            <div
+                v-if="availableSerials.length > 0"
+                class="rounded-lg border bg-muted/20 p-4"
+            >
+                <div class="mb-2 text-sm font-medium">
+                    Números de serie a trasladar
+                    <span class="text-muted-foreground">
+                        ({{ form.serial_numbers.length }} /
+                        {{ requiredSerials }} requeridos)
+                    </span>
+                </div>
+                <div class="flex max-h-32 flex-wrap gap-2 overflow-y-auto">
+                    <label
+                        v-for="serial in availableSerials"
+                        :key="serial.id"
+                        class="flex items-center gap-1.5 rounded border bg-background px-2 py-1 text-xs"
+                    >
+                        <input
+                            type="checkbox"
+                            :checked="
+                                form.serial_numbers.includes(
+                                    serial.serial_number,
+                                )
+                            "
+                            @change="toggleSerial(serial.serial_number)"
+                        />
+                        {{ serial.serial_number }}
+                    </label>
+                </div>
+                <InputError :message="form.errors.serial_numbers" />
             </div>
 
             <div class="grid gap-2">
