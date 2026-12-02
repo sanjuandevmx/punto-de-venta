@@ -53,6 +53,7 @@ return [
             'abilities' => [
                 'view' => 'Ver compras',
                 'create' => 'Registrar compras',
+                'import' => 'Importar facturas XML',
                 'update' => 'Editar compras',
             ],
         ],

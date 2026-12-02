@@ -17,7 +17,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { usePermissions } from '@/composables/usePermissions';
 import { quick, search as searchProducts } from '@/routes/products';
-import { index as purchasesIndex, store } from '@/routes/purchases';
+import {
+    importMethod as importXml,
+    index as purchasesIndex,
+    store,
+} from '@/routes/purchases';
 import { create as createSupplier } from '@/routes/suppliers';
 import type {
     PurchaseCartItem,
@@ -400,6 +404,14 @@ onBeforeUnmount(() => {
             Necesitas al menos un proveedor antes de registrar una compra.
             <Link :href="createSupplier()" class="underline underline-offset-4">
                 Crear proveedor
+            </Link>
+        </div>
+
+        <div class="flex justify-end">
+            <Link :href="importXml()">
+                <Button variant="outline" type="button"
+                    >IMPORTAR FACTURA XML</Button
+                >
             </Link>
         </div>
 

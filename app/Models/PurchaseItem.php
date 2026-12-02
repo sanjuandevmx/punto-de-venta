@@ -20,7 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property Purchase $purchase
  * @property Product $product
  */
-#[Fillable(['purchase_id', 'product_id', 'quantity', 'unit_cost', 'original_unit_price', 'discount_amount', 'tax_rate', 'tax_amount', 'gross_amount', 'amount', 'currency'])]
+#[Fillable(['purchase_id', 'product_id', 'quantity', 'unit_cost', 'original_unit_price', 'discount_amount', 'tax_rate', 'tax_amount', 'gross_amount', 'amount', 'currency', 'original_description', 'sat_product_code', 'product_identification', 'original_unit', 'sat_unit_code', 'original_quantity', 'original_unit_value', 'original_amount', 'original_discount', 'original_tax_breakdown', 'commercial_quantity', 'inventory_unit', 'inventory_quantity', 'conversion_factor', 'original_payload'])]
 class PurchaseItem extends Model
 {
     /**
@@ -53,6 +53,15 @@ class PurchaseItem extends Model
             'tax_amount' => 'decimal:2',
             'gross_amount' => 'decimal:4',
             'amount' => 'decimal:2',
+            'original_quantity' => 'decimal:4',
+            'original_unit_value' => 'decimal:4',
+            'original_amount' => 'decimal:4',
+            'original_discount' => 'decimal:4',
+            'original_tax_breakdown' => 'array',
+            'commercial_quantity' => 'decimal:4',
+            'inventory_quantity' => 'integer',
+            'conversion_factor' => 'decimal:6',
+            'original_payload' => 'array',
         ];
     }
 }

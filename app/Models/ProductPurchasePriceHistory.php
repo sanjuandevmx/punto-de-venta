@@ -51,6 +51,7 @@ use Illuminate\Support\Carbon;
     'purchase_id',
     'purchase_item_id',
     'invoice_number',
+    'cfdi_uuid',
     'product_name_snapshot',
     'product_sku_snapshot',
     'supplier_name_snapshot',

@@ -11,6 +11,7 @@ use App\Models\Supplier;
 use App\Models\Warehouse;
 use App\Services\InventoryService;
 use App\Services\PurchasePriceHistoryService;
+use App\Services\PurchaseService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -24,6 +25,7 @@ class PurchaseController extends Controller
     public function __construct(
         private readonly InventoryService $inventory,
         private readonly PurchasePriceHistoryService $priceHistory,
+        private readonly PurchaseService $purchaseService,
     ) {}
 
     public function index(): Response
@@ -69,88 +71,7 @@ class PurchaseController extends Controller
      */
     public function store(StorePurchaseRequest $request): SymfonyResponse
     {
-        $data = $request->validated();
-        $products = Product::whereIn('id', array_column($data['items'], 'product_id'))
-            ->get()
-            ->keyBy('id');
-
-        $subtotal = 0.0;
-        $taxes = 0.0;
-        $lines = [];
-
-        $currency = (string) ($data['currency'] ?? config('pos.currency', 'MXN'));
-
-        foreach ($data['items'] as $item) {
-            $quantity = (int) $item['quantity'];
-            $originalUnitPrice = (float) $item['unit_cost'];
-            $lineSubtotal = round($quantity * $originalUnitPrice, 2);
-            $discountAmount = min((float) ($item['discount_amount'] ?? 0), $lineSubtotal);
-            $amount = round($lineSubtotal - $discountAmount, 2);
-            $itemTax = round($amount * ((float) $item['tax_rate']) / 100, 2);
-            $unitCost = $quantity > 0 ? round($amount / $quantity, 2) : 0.0;
-
-            $subtotal += $amount;
-            $taxes += $itemTax;
-
-            $lines[] = [
-                'product_id' => $item['product_id'],
-                'quantity' => $quantity,
-                'unit_cost' => $unitCost,
-                'original_unit_price' => $originalUnitPrice,
-                'discount_amount' => round($discountAmount, 4),
-                'tax_rate' => (float) $item['tax_rate'],
-                'tax_amount' => $itemTax,
-                'gross_amount' => round($amount + $itemTax, 4),
-                'amount' => $amount,
-                'currency' => $currency,
-            ];
-        }
-
-        $subtotal = round($subtotal, 2);
-        $taxes = round($taxes, 2);
-        $total = round($subtotal + $taxes, 2);
-
-        $userId = $request->user()->id;
-
-        $purchase = DB::transaction(function () use ($data, $lines, $products, $subtotal, $taxes, $total, $userId, $currency): Purchase {
-            $purchase = Purchase::create([
-                'folio' => $data['folio'],
-                'supplier_id' => $data['supplier_id'],
-                'user_id' => $userId,
-                'purchase_date' => $data['purchase_date'],
-                'subtotal' => $subtotal,
-                'taxes' => $taxes,
-                'total' => $total,
-                'notes' => $data['notes'] ?? null,
-                'currency' => $currency,
-                'exchange_rate' => (float) ($data['exchange_rate'] ?? 1),
-                'status' => 'VIGENTE',
-            ]);
-
-            foreach ($lines as $line) {
-                $purchase->items()->create($line);
-
-                $product = $products->get($line['product_id']);
-
-                if (! $product) {
-                    abort(422, 'Uno de los productos ya no está disponible.');
-                }
-
-                $this->inventory->increase($product, $line['quantity'], $purchase);
-
-                $product->update(['cost' => $line['unit_cost']]);
-            }
-
-            $this->priceHistory->syncPurchase($purchase->load(['supplier', 'user', 'items.product']));
-
-            return $purchase;
-        });
-
-        AuditLog::record('purchase.created', 'purchases', $purchase, [
-            'folio' => $purchase->folio,
-            'total' => $purchase->total,
-            'items' => count($lines),
-        ]);
+        $purchase = $this->purchaseService->create($request->validated(), $request->user()->id);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Factura guardada e inventario actualizado.')]);
 

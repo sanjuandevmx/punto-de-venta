@@ -53,6 +53,8 @@ return [
     |--------------------------------------------------------------------------
     */
 
+    'company_rfc' => env('COMPANY_RFC'),
+
     'currency' => 'MXN',
 
     'price_increase_alert_percent' => 10,

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\CfdiPurchaseImportController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PreOrderController;
 use App\Http\Controllers\PriceHistoryController;
@@ -112,6 +113,30 @@ Route::middleware(['auth'])->group(function () {
     Route::get('purchases/create', [PurchaseController::class, 'create'])
         ->name('purchases.create')
         ->middleware('can:purchases.create');
+
+    Route::get('purchases/import-xml', [CfdiPurchaseImportController::class, 'create'])
+        ->name('purchases.import')
+        ->middleware('can:purchases.import');
+
+    Route::post('purchases/import-xml', [CfdiPurchaseImportController::class, 'process'])
+        ->name('purchases.import.process')
+        ->middleware('can:purchases.import');
+
+    Route::get('purchases/import-xml/{draft}', [CfdiPurchaseImportController::class, 'review'])
+        ->name('purchases.import.review')
+        ->middleware('can:purchases.import');
+
+    Route::patch('purchases/import-xml/{draft}', [CfdiPurchaseImportController::class, 'update'])
+        ->name('purchases.import.update')
+        ->middleware('can:purchases.import');
+
+    Route::post('purchases/import-xml/{draft}/confirm', [CfdiPurchaseImportController::class, 'confirm'])
+        ->name('purchases.import.confirm')
+        ->middleware('can:purchases.create');
+
+    Route::delete('purchases/import-xml/{draft}', [CfdiPurchaseImportController::class, 'cancel'])
+        ->name('purchases.import.cancel')
+        ->middleware('can:purchases.import');
 
     Route::post('purchases', [PurchaseController::class, 'store'])
         ->name('purchases.store')

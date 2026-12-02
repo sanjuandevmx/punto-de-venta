@@ -36,9 +36,9 @@ class PurchasePriceHistoryService
         $grossUnitCost = $quantity > 0
             ? round(($amount + $taxAmount) / $quantity, 4)
             : round($unitCost + $taxAmount, 4);
-        $originalUnitPrice = (float) ($item->original_unit_price ?? $unitCost);
+        $originalUnitPrice = (float) ($item->original_unit_price ?? $item->original_unit_value ?? $unitCost);
         $discountAmount = (float) $item->discount_amount;
-        $unitOfMeasure = (string) ($product->unit ?: 'pza');
+        $unitOfMeasure = (string) ($item->original_unit ?: $product->unit ?: 'pza');
         $conversion = $this->conversion($product, $unitOfMeasure);
         $factor = $conversion?->factor ? (float) $conversion->factor : null;
         $conversionAvailable = $conversion !== null || $unitOfMeasure === $product->unit;
@@ -65,6 +65,7 @@ class PurchasePriceHistoryService
             'purchase_id' => $purchase->id,
             'purchase_item_id' => $item->id,
             'invoice_number' => $purchase->folio,
+            'cfdi_uuid' => $purchase->cfdi_uuid,
             'product_name_snapshot' => $product->name,
             'product_sku_snapshot' => $product->sku,
             'supplier_name_snapshot' => $purchase->supplier->name,

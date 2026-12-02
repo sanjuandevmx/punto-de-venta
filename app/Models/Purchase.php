@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Support\Carbon;
 
 /**
@@ -27,7 +28,7 @@ use Illuminate\Support\Carbon;
  * @property Supplier $supplier
  * @property User|null $user
  */
-#[Fillable(['folio', 'supplier_id', 'user_id', 'purchase_date', 'subtotal', 'taxes', 'total', 'notes', 'currency', 'exchange_rate', 'status', 'cancelled_at', 'cancelled_by', 'cancellation_reason'])]
+#[Fillable(['folio', 'supplier_id', 'user_id', 'purchase_date', 'subtotal', 'taxes', 'total', 'notes', 'currency', 'exchange_rate', 'status', 'cfdi_uuid', 'cfdi_version', 'cfdi_series', 'cfdi_folio', 'cfdi_original_total', 'xml_file_path', 'xml_file_hash', 'import_source', 'imported_by', 'imported_at', 'cancelled_at', 'cancelled_by', 'cancellation_reason'])]
 class Purchase extends Model
 {
     /**
@@ -52,6 +53,14 @@ class Purchase extends Model
     public function items(): HasMany
     {
         return $this->hasMany(PurchaseItem::class);
+    }
+
+    /**
+     * @return HasOne<PurchaseCfdi, $this>
+     */
+    public function cfdi(): HasOne
+    {
+        return $this->hasOne(PurchaseCfdi::class);
     }
 
     public function isCancelled(): bool
