@@ -74,6 +74,14 @@ return [
                 'cancel' => 'Cancelar pre-órdenes',
             ],
         ],
+        'prices' => [
+            'label' => 'Histórico de precios',
+            'abilities' => [
+                'view' => 'Consultar histórico de precios',
+                'export' => 'Exportar histórico de precios',
+                'configure' => 'Configurar alertas de precios',
+            ],
+        ],
         'sales' => [
             'label' => 'Ventas',
             'abilities' => [
@@ -119,6 +127,7 @@ return [
                 'inventory.*',
                 'sales.*',
                 'preorders.*',
+                'prices.*',
                 'reports.*',
             ],
         ],
@@ -144,6 +153,8 @@ return [
                 'products.update',
                 'purchases.*',
                 'inventory.*',
+                'prices.view',
+                'prices.export',
             ],
         ],
         'cajero' => [

@@ -41,6 +41,7 @@ import {
     create as createPreOrder,
     index as preOrdersIndex,
 } from '@/routes/pre-orders';
+import { index as priceHistoryIndex } from '@/routes/price-history';
 import { index as productsIndex } from '@/routes/products';
 import { index as purchasesIndex } from '@/routes/purchases';
 import { index as reportsIndex } from '@/routes/reports';
@@ -137,6 +138,14 @@ const mainNavItems = computed<NavItem[]>(() => {
                 icon: Barcode,
             },
         );
+    }
+
+    if (can('prices.view')) {
+        items.push({
+            title: 'HISTÓRICO DE PRECIOS',
+            href: priceHistoryIndex(),
+            icon: BarChart3,
+        });
     }
 
     if (can('reports.view')) {

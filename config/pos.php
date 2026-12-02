@@ -53,6 +53,10 @@ return [
     |--------------------------------------------------------------------------
     */
 
+    'currency' => 'MXN',
+
+    'price_increase_alert_percent' => 10,
+
     'preorder_expiration_minutes' => 1440,
 
     'preorder_folio_prefix' => 'PO',

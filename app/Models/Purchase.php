@@ -17,13 +17,17 @@ use Illuminate\Support\Carbon;
  * @property string $subtotal
  * @property string $taxes
  * @property string $total
+ * @property string $currency
+ * @property string $exchange_rate
  * @property string|null $notes
+ * @property string $status
+ * @property Carbon|null $cancelled_at
  * @property Carbon $created_at
  * @property Carbon $updated_at
  * @property Supplier $supplier
  * @property User|null $user
  */
-#[Fillable(['folio', 'supplier_id', 'user_id', 'purchase_date', 'subtotal', 'taxes', 'total', 'notes'])]
+#[Fillable(['folio', 'supplier_id', 'user_id', 'purchase_date', 'subtotal', 'taxes', 'total', 'notes', 'currency', 'exchange_rate', 'status', 'cancelled_at', 'cancelled_by', 'cancellation_reason'])]
 class Purchase extends Model
 {
     /**
@@ -50,6 +54,11 @@ class Purchase extends Model
         return $this->hasMany(PurchaseItem::class);
     }
 
+    public function isCancelled(): bool
+    {
+        return $this->status === 'ANULADO';
+    }
+
     /**
      * @return array<string, string>
      */
@@ -60,6 +69,8 @@ class Purchase extends Model
             'subtotal' => 'decimal:2',
             'taxes' => 'decimal:2',
             'total' => 'decimal:2',
+            'exchange_rate' => 'decimal:6',
+            'cancelled_at' => 'datetime',
         ];
     }
 }

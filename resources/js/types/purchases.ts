@@ -131,5 +131,6 @@ export type PurchaseCartItem = {
     product_id: number | null;
     quantity: number;
     unit_cost: number;
+    discount_amount?: number;
     tax_rate: number;
 };

@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuditLogController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PreOrderController;
+use App\Http\Controllers\PriceHistoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReportController;
@@ -115,6 +116,10 @@ Route::middleware(['auth'])->group(function () {
     Route::post('purchases', [PurchaseController::class, 'store'])
         ->name('purchases.store')
         ->middleware('can:purchases.create');
+
+    Route::post('purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])
+        ->name('purchases.cancel')
+        ->middleware('can:purchases.update');
 
     Route::get('purchases/{purchase}/ticket', [PurchaseController::class, 'ticket'])
         ->name('purchases.ticket')
@@ -271,6 +276,26 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('roles/{role}', [RoleController::class, 'destroy'])
         ->name('roles.destroy')
         ->middleware('can:users.update');
+
+    Route::get('price-history', [PriceHistoryController::class, 'index'])
+        ->name('price-history.index')
+        ->middleware('can:prices.view');
+
+    Route::get('price-history/increments', [PriceHistoryController::class, 'increments'])
+        ->name('price-history.increments')
+        ->middleware('can:prices.view');
+
+    Route::get('price-history/export/{type}', [PriceHistoryController::class, 'export'])
+        ->name('price-history.export')
+        ->middleware('can:prices.export');
+
+    Route::post('price-history/alerts/{priceAlert}/acknowledge', [PriceHistoryController::class, 'acknowledgeAlert'])
+        ->name('price-history.alerts.acknowledge')
+        ->middleware('can:prices.view');
+
+    Route::patch('price-history/alert-settings', [PriceHistoryController::class, 'updateAlertSettings'])
+        ->name('price-history.alert-settings')
+        ->middleware('can:prices.configure');
 
     Route::get('audit', [AuditLogController::class, 'index'])
         ->name('audit.index')
