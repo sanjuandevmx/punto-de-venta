@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\AuditLogController;
+use App\Http\Controllers\CfdiPurchaseImportController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PreOrderController;
+use App\Http\Controllers\PriceHistoryController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\PurchaseController;
 use App\Http\Controllers\ReportController;
@@ -112,9 +114,37 @@ Route::middleware(['auth'])->group(function () {
         ->name('purchases.create')
         ->middleware('can:purchases.create');
 
+    Route::get('purchases/import-xml', [CfdiPurchaseImportController::class, 'create'])
+        ->name('purchases.import')
+        ->middleware('can:purchases.import');
+
+    Route::post('purchases/import-xml', [CfdiPurchaseImportController::class, 'process'])
+        ->name('purchases.import.process')
+        ->middleware('can:purchases.import');
+
+    Route::get('purchases/import-xml/{draft}', [CfdiPurchaseImportController::class, 'review'])
+        ->name('purchases.import.review')
+        ->middleware('can:purchases.import');
+
+    Route::patch('purchases/import-xml/{draft}', [CfdiPurchaseImportController::class, 'update'])
+        ->name('purchases.import.update')
+        ->middleware('can:purchases.import');
+
+    Route::post('purchases/import-xml/{draft}/confirm', [CfdiPurchaseImportController::class, 'confirm'])
+        ->name('purchases.import.confirm')
+        ->middleware('can:purchases.create');
+
+    Route::delete('purchases/import-xml/{draft}', [CfdiPurchaseImportController::class, 'cancel'])
+        ->name('purchases.import.cancel')
+        ->middleware('can:purchases.import');
+
     Route::post('purchases', [PurchaseController::class, 'store'])
         ->name('purchases.store')
         ->middleware('can:purchases.create');
+
+    Route::post('purchases/{purchase}/cancel', [PurchaseController::class, 'cancel'])
+        ->name('purchases.cancel')
+        ->middleware('can:purchases.update');
 
     Route::get('purchases/{purchase}/ticket', [PurchaseController::class, 'ticket'])
         ->name('purchases.ticket')
@@ -271,6 +301,26 @@ Route::middleware(['auth'])->group(function () {
     Route::delete('roles/{role}', [RoleController::class, 'destroy'])
         ->name('roles.destroy')
         ->middleware('can:users.update');
+
+    Route::get('price-history', [PriceHistoryController::class, 'index'])
+        ->name('price-history.index')
+        ->middleware('can:prices.view');
+
+    Route::get('price-history/increments', [PriceHistoryController::class, 'increments'])
+        ->name('price-history.increments')
+        ->middleware('can:prices.view');
+
+    Route::get('price-history/export/{type}', [PriceHistoryController::class, 'export'])
+        ->name('price-history.export')
+        ->middleware('can:prices.export');
+
+    Route::post('price-history/alerts/{priceAlert}/acknowledge', [PriceHistoryController::class, 'acknowledgeAlert'])
+        ->name('price-history.alerts.acknowledge')
+        ->middleware('can:prices.view');
+
+    Route::patch('price-history/alert-settings', [PriceHistoryController::class, 'updateAlertSettings'])
+        ->name('price-history.alert-settings')
+        ->middleware('can:prices.configure');
 
     Route::get('audit', [AuditLogController::class, 'index'])
         ->name('audit.index')

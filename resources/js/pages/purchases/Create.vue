@@ -17,7 +17,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { usePermissions } from '@/composables/usePermissions';
 import { quick, search as searchProducts } from '@/routes/products';
-import { index as purchasesIndex, store } from '@/routes/purchases';
+import {
+    importMethod as importXml,
+    index as purchasesIndex,
+    store,
+} from '@/routes/purchases';
 import { create as createSupplier } from '@/routes/suppliers';
 import type {
     PurchaseCartItem,
@@ -78,6 +82,7 @@ const newRow = (): CartRow => ({
     product_id: null,
     quantity: 1,
     unit_cost: 0,
+    discount_amount: 0,
     tax_rate: 0,
     search: '',
     results: [],
@@ -137,7 +142,13 @@ const extraFields = (
 const round2 = (value: number): number => Math.round(value * 100) / 100;
 
 const amount = (item: PurchaseCartItem): number =>
-    round2(Number(item.quantity || 0) * Number(item.unit_cost || 0));
+    round2(
+        Math.max(
+            0,
+            Number(item.quantity || 0) * Number(item.unit_cost || 0) -
+                Number(item.discount_amount || 0),
+        ),
+    );
 
 const taxAmount = (item: PurchaseCartItem): number =>
     round2((amount(item) * Number(item.tax_rate || 0)) / 100);
@@ -359,6 +370,7 @@ const submit = (): void => {
             product_id: item.product_id,
             quantity: Number(item.quantity),
             unit_cost: Number(item.unit_cost),
+            discount_amount: Number(item.discount_amount || 0),
             tax_rate: Number(item.tax_rate),
         })),
     })).post(store.url());
@@ -392,6 +404,14 @@ onBeforeUnmount(() => {
             Necesitas al menos un proveedor antes de registrar una compra.
             <Link :href="createSupplier()" class="underline underline-offset-4">
                 Crear proveedor
+            </Link>
+        </div>
+
+        <div class="flex justify-end">
+            <Link :href="importXml()">
+                <Button variant="outline" type="button"
+                    >IMPORTAR FACTURA XML</Button
+                >
             </Link>
         </div>
 
@@ -471,7 +491,7 @@ onBeforeUnmount(() => {
                     <div
                         v-for="(item, index) in form.items"
                         :key="item.uid"
-                        class="grid items-start gap-3 rounded-lg border p-3 md:grid-cols-[2fr_1fr_1fr_1fr_auto]"
+                        class="grid items-start gap-3 rounded-lg border p-3 md:grid-cols-[2fr_1fr_1fr_1fr_1fr_auto]"
                     >
                         <div class="relative grid gap-2">
                             <Label :for="`product-${index}`">Producto</Label>
@@ -610,6 +630,24 @@ onBeforeUnmount(() => {
                             <InputError
                                 :message="
                                     form.errors[`items.${index}.unit_cost`]
+                                "
+                            />
+                        </div>
+
+                        <div class="grid gap-2">
+                            <Label :for="`discount-${index}`">Descuento</Label>
+                            <Input
+                                :id="`discount-${index}`"
+                                v-model.number="item.discount_amount"
+                                type="number"
+                                step="0.01"
+                                min="0"
+                            />
+                            <InputError
+                                :message="
+                                    form.errors[
+                                        `items.${index}.discount_amount`
+                                    ]
                                 "
                             />
                         </div>

@@ -5,9 +5,15 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StorePurchaseRequest;
 use App\Models\AuditLog;
 use App\Models\Product;
+use App\Models\ProductPurchasePriceHistory;
 use App\Models\Purchase;
 use App\Models\Supplier;
+use App\Models\Warehouse;
 use App\Services\InventoryService;
+use App\Services\PurchasePriceHistoryService;
+use App\Services\PurchaseService;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Inertia\Inertia;
@@ -16,7 +22,11 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
 class PurchaseController extends Controller
 {
-    public function __construct(private readonly InventoryService $inventory) {}
+    public function __construct(
+        private readonly InventoryService $inventory,
+        private readonly PurchasePriceHistoryService $priceHistory,
+        private readonly PurchaseService $purchaseService,
+    ) {}
 
     public function index(): Response
     {
@@ -61,77 +71,65 @@ class PurchaseController extends Controller
      */
     public function store(StorePurchaseRequest $request): SymfonyResponse
     {
-        $data = $request->validated();
-        $products = Product::whereIn('id', array_column($data['items'], 'product_id'))
-            ->get()
-            ->keyBy('id');
-
-        $subtotal = 0.0;
-        $taxes = 0.0;
-        $lines = [];
-
-        foreach ($data['items'] as $item) {
-            $amount = round(((float) $item['quantity']) * ((float) $item['unit_cost']), 2);
-            $itemTax = round($amount * ((float) $item['tax_rate']) / 100, 2);
-
-            $subtotal += $amount;
-            $taxes += $itemTax;
-
-            $lines[] = [
-                'product_id' => $item['product_id'],
-                'quantity' => (int) $item['quantity'],
-                'unit_cost' => (float) $item['unit_cost'],
-                'tax_rate' => (float) $item['tax_rate'],
-                'tax_amount' => $itemTax,
-                'amount' => $amount,
-            ];
-        }
-
-        $subtotal = round($subtotal, 2);
-        $taxes = round($taxes, 2);
-        $total = round($subtotal + $taxes, 2);
-
-        $userId = $request->user()->id;
-
-        $purchase = DB::transaction(function () use ($data, $lines, $products, $subtotal, $taxes, $total, $userId): Purchase {
-            $purchase = Purchase::create([
-                'folio' => $data['folio'],
-                'supplier_id' => $data['supplier_id'],
-                'user_id' => $userId,
-                'purchase_date' => $data['purchase_date'],
-                'subtotal' => $subtotal,
-                'taxes' => $taxes,
-                'total' => $total,
-                'notes' => $data['notes'] ?? null,
-            ]);
-
-            foreach ($lines as $line) {
-                $purchase->items()->create($line);
-
-                $product = $products->get($line['product_id']);
-
-                if (! $product) {
-                    abort(422, 'Uno de los productos ya no está disponible.');
-                }
-
-                $this->inventory->increase($product, $line['quantity'], $purchase);
-
-                $product->update(['cost' => $line['unit_cost']]);
-            }
-
-            return $purchase;
-        });
-
-        AuditLog::record('purchase.created', 'purchases', $purchase, [
-            'folio' => $purchase->folio,
-            'total' => $purchase->total,
-            'items' => count($lines),
-        ]);
+        $purchase = $this->purchaseService->create($request->validated(), $request->user()->id);
 
         Inertia::flash('toast', ['type' => 'success', 'message' => __('Factura guardada e inventario actualizado.')]);
 
         // The ticket is a plain HTML view, so leave the Inertia page entirely.
         return Inertia::location(to_route('purchases.ticket', $purchase));
+    }
+
+    public function cancel(Request $request, Purchase $purchase): RedirectResponse
+    {
+        $this->authorize('purchases.update');
+
+        if ($purchase->isCancelled()) {
+            return to_route('purchases.index');
+        }
+
+        $purchase->load(['items.product']);
+        $warehouse = Warehouse::main();
+        $userId = $request->user()->id;
+        $reason = (string) $request->input('reason', '');
+
+        DB::transaction(function () use ($purchase, $warehouse, $userId, $reason): void {
+            $purchase->update([
+                'status' => 'ANULADO',
+                'cancelled_at' => now(),
+                'cancelled_by' => $userId,
+                'cancellation_reason' => $reason ?: null,
+            ]);
+
+            foreach ($purchase->items as $item) {
+                $this->inventory->decrease($item->product, $item->quantity, $warehouse, $purchase);
+            }
+
+            $this->priceHistory->markPurchaseCancelled($purchase, $userId);
+
+            $productIds = $purchase->items->pluck('product_id')->unique()->all();
+
+            foreach ($productIds as $productId) {
+                $last = ProductPurchasePriceHistory::query()
+                    ->where('product_id', $productId)
+                    ->where('status', ProductPurchasePriceHistory::VALID)
+                    ->orderBy('purchase_date', 'desc')
+                    ->orderBy('id', 'desc')
+                    ->first();
+
+                if ($last) {
+                    Product::whereKey($productId)->update(['cost' => $last->net_unit_cost]);
+                }
+            }
+        });
+
+        AuditLog::record('purchase.cancelled', 'purchases', $purchase, [
+            'folio' => $purchase->folio,
+            'reason' => $reason,
+        ]);
+
+        Inertia::flash('toast', ['type' => 'success', 'message' => __('Factura cancelada; histórico marcado como anulado.')]);
+
+        return to_route('purchases.index');
     }
 
     /**

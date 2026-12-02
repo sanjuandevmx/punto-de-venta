@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cfdi:Comprobante
+    xmlns:cfdi="http://www.sat.gob.mx/cfd/4"
+    xmlns:tfd="http://www.sat.gob.mx/TimbreFiscalDigital"
+    Version="4.0"
+    Serie="A"
+    Folio="1001"
+    Fecha="2026-12-01T10:00:00"
+    FormaPago="03"
+    MetodoPago="PUE"
+    LugarExpedicion="64000"
+    SubTotal="56.00"
+    Descuento="4.00"
+    Moneda="MXN"
+    TipoCambio="1"
+    Total="60.32"
+    TipoDeComprobante="I">
+    <cfdi:Emisor Rfc="PRU010101ABC" Nombre="Proveedor XML" RegimenFiscal="601"/>
+    <cfdi:Receptor Rfc="EMP010101ABC" Nombre="Punto de Venta" RegimenFiscalReceptor="601" DomicilioFiscalReceptor="64000" UsoCFDI="G03"/>
+    <cfdi:Conceptos>
+        <cfdi:Concepto
+            ClaveProdServ="50101500"
+            NoIdentificacion="ACE-001"
+            Cantidad="2"
+            ClaveUnidad="H87"
+            Unidad="Pieza"
+            Descripcion="Aceite vegetal 1 litro"
+            ValorUnitario="28.0000"
+            Importe="56.0000"
+            Descuento="4.0000"
+            ObjetoImp="02">
+            <cfdi:Impuestos>
+                <cfdi:Traslados>
+                    <cfdi:Traslado Base="52.000000" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="8.320000"/>
+                </cfdi:Traslados>
+            </cfdi:Impuestos>
+        </cfdi:Concepto>
+    </cfdi:Conceptos>
+    <cfdi:Impuestos TotalImpuestosTrasladados="8.32">
+        <cfdi:Traslados>
+            <cfdi:Traslado Base="52.000000" Impuesto="002" TipoFactor="Tasa" TasaOCuota="0.160000" Importe="8.320000"/>
+        </cfdi:Traslados>
+    </cfdi:Impuestos>
+    <cfdi:Complemento>
+        <tfd:TimbreFiscalDigital
+            Version="1.1"
+            UUID="12345678-1234-1234-1234-123456789ABC"
+            FechaTimbrado="2026-12-01T10:05:00"
+            RfcProvCertif="SAT970701NN3"
+            SelloCFD="c2VsbG9DRkQ="
+            SelloSAT="c2VsbG9TQVQ="
+            NoCertificadoSAT="00001000000504465028"/>
+    </cfdi:Complemento>
+</cfdi:Comprobante>

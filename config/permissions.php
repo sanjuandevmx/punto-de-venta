@@ -53,6 +53,7 @@ return [
             'abilities' => [
                 'view' => 'Ver compras',
                 'create' => 'Registrar compras',
+                'import' => 'Importar facturas XML',
                 'update' => 'Editar compras',
             ],
         ],
@@ -72,6 +73,14 @@ return [
                 'create' => 'Crear pre-órdenes',
                 'process' => 'Procesar pre-órdenes',
                 'cancel' => 'Cancelar pre-órdenes',
+            ],
+        ],
+        'prices' => [
+            'label' => 'Histórico de precios',
+            'abilities' => [
+                'view' => 'Consultar histórico de precios',
+                'export' => 'Exportar histórico de precios',
+                'configure' => 'Configurar alertas de precios',
             ],
         ],
         'sales' => [
@@ -119,6 +128,7 @@ return [
                 'inventory.*',
                 'sales.*',
                 'preorders.*',
+                'prices.*',
                 'reports.*',
             ],
         ],
@@ -144,6 +154,8 @@ return [
                 'products.update',
                 'purchases.*',
                 'inventory.*',
+                'prices.view',
+                'prices.export',
             ],
         ],
         'cajero' => [

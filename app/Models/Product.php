@@ -22,7 +22,7 @@ use Illuminate\Support\Carbon;
  * @property Carbon $updated_at
  * @property InventoryStock|null $stock
  */
-#[Fillable(['name', 'sku', 'barcode', 'description', 'unit', 'cost', 'price', 'active'])]
+#[Fillable(['name', 'sku', 'barcode', 'sat_product_code', 'sat_unit_code', 'description', 'unit', 'cost', 'price', 'active'])]
 class Product extends Model
 {
     /**

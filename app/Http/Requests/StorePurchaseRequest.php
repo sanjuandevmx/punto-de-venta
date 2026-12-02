@@ -22,6 +22,8 @@ class StorePurchaseRequest extends FormRequest
             'supplier_id' => ['required', 'integer', Rule::exists('suppliers', 'id')],
             'purchase_date' => ['required', 'date'],
             'notes' => ['nullable', 'string', 'max:1000'],
+            'currency' => ['nullable', 'string', 'size:3'],
+            'exchange_rate' => ['nullable', 'numeric', 'min:0'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => [
                 'required',
@@ -30,6 +32,7 @@ class StorePurchaseRequest extends FormRequest
             ],
             'items.*.quantity' => ['required', 'integer', 'min:1'],
             'items.*.unit_cost' => ['required', 'numeric', 'min:0'],
+            'items.*.discount_amount' => ['nullable', 'numeric', 'min:0'],
             'items.*.tax_rate' => ['required', 'numeric', 'min:0', 'max:100'],
         ];
     }
